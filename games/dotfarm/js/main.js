@@ -80,11 +80,24 @@ function setupInput() {
     const btn = e.target.closest('.pet-rename');
     if (btn) renamePet(btn.dataset.pet);
   });
-  $('hatch-ok').addEventListener('click', closeHatchCard);   // shows the next one, if several hatched
+  $('hatch-ok').addEventListener('click', closeHatchCard);
+
+  // Messages: header button opens the window (and marks everything read);
+  // "Watch fight" replays a recorded fight.
+  const msgs = $('msg-window');
+  makeWindowDraggable(msgs);
+  $('msg-btn').addEventListener('click', () => { openWindow(msgs, 'right', 70); markMessagesRead(); });
+  $('msg-close').addEventListener('click', () => closeWindow(msgs));
+  $('msg-list').addEventListener('click', e => {
+    const btn = e.target.closest('.watch-fight');
+    if (btn) playFight(btn.dataset.msg);
+  });
+  $('fight-replay').addEventListener('click', () => replayFight());
+  $('fight-close').addEventListener('click', closeFight);   // shows the next one, if several hatched
 
   window.addEventListener('resize', () => {
     closeTileMenu();
-    [shop, market, build, storage, pets].forEach(win => {
+    [shop, market, build, storage, pets, msgs].forEach(win => {
       if (win.classList.contains('open')) placeWindow(win, win.offsetLeft, win.offsetTop);
     });
   });

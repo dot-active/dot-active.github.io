@@ -225,6 +225,20 @@ const CONFIG = {
     runAwayChance: 0.2,                  // ...it leaves for good with this chance (20%)
   },
 
+  // --- Rats: every day 1-3 rats sneak in at random times to steal ---
+  // Pets living in a Pet House may spot one (Agility) and fight it; a rat
+  // that is not stopped grabs things (its Toughness = grabs, Luck = success).
+  // Grown pigs / sheep are never stolen; coins, pets and buildings are safe.
+  rats: {
+    perDayMin: 1, perDayMax: 3,   // rats per (game) day
+    // Stronger the more land you have opened: total stat points =
+    // statsBase + statsPerTile x (opened tiles - starting tiles)   (10 tiles → 50, 30 → 100, 50 → 150)
+    statsBase: 50, statsPerTile: 2.5,
+    name: 'Rat', icon: '🐀',
+    catchUpDays: 1,               // when you come back, rats from at most this many past days still come
+    maxMessages: 50,              // the Messages window keeps this many
+  },
+
   // --- Storage (needs Warehouses) ---
   storage: {
     slotsPerWarehouse: 4,  // each Warehouse built adds this many Storage slots

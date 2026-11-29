@@ -11,7 +11,10 @@
   <header>
     <div class="title">🌱 Dot Farm</div>
     <span class="debug-badge">⚡ x60</span>
-    <div class="coins">🪙 <span id="coin-count">0</span></div>
+    <div class="header-right">
+      <div class="coins">🪙 <span id="coin-count">0</span></div>
+      <button class="msg-btn" id="msg-btn" aria-label="Messages">✉️<span class="msg-badge" id="msg-badge"></span></button>
+    </div>
   </header>
 
   <main>
@@ -99,6 +102,44 @@
   </div>
 </div>
 
+<!-- Messages window -->
+<div class="window msg-window" id="msg-window">
+  <div class="window-title">
+    <span>✉️ Messages</span>
+    <button class="window-close" id="msg-close" aria-label="Close">✖</button>
+  </div>
+  <div class="window-body">
+    <div class="msg-list" id="msg-list"></div>
+  </div>
+</div>
+
+<!-- Fight replay -->
+<div class="fight-overlay" id="fight-overlay">
+  <div class="fight-card">
+    <div class="fight-title" id="fight-title">⚔️ Fight</div>
+    <div class="fight-arena">
+      <div class="fighter" id="fighter-0">
+        <div class="fighter-art"></div>
+        <div class="fighter-name"></div>
+        <div class="bar hp"><span></span></div><div class="bar-label hp-label"></div>
+        <div class="bar gauge"><span></span></div>
+      </div>
+      <div class="fight-vs">VS</div>
+      <div class="fighter" id="fighter-1">
+        <div class="fighter-art"></div>
+        <div class="fighter-name"></div>
+        <div class="bar hp"><span></span></div><div class="bar-label hp-label"></div>
+        <div class="bar gauge"><span></span></div>
+      </div>
+    </div>
+    <div class="fight-log" id="fight-log"></div>
+    <div class="fight-buttons">
+      <button class="fight-btn" id="fight-replay">↻ Replay</button>
+      <button class="fight-btn close" id="fight-close">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="tile-menu" id="tile-menu"></div>
 
 <div class="toast" id="toast"></div>
@@ -108,6 +149,7 @@
 <script src="js/render.js"></script>
 <script src="js/farming.js"></script>
 <script src="js/pets.js"></script>
+<script src="js/rats.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>

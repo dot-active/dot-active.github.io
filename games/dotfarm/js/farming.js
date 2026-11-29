@@ -655,6 +655,9 @@ function tick() {
   if (updatePetMeals(now)) saveGame();
   refreshPetStatus();
 
+  // Rats: plan today's visits; run any that are due.
+  updateRats(now);
+
   // Animal Pens: make Fertilizer / Baby Pigs / Wool / Baby Sheep, then redraw.
   if (updatePens(now)) {
     state.tiles.forEach((t, i) => renderTile(i));

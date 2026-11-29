@@ -297,6 +297,7 @@ function renderAll() {
   renderBuild();
   renderStorage();
   renderPets();
+  renderMessages();
 }
 
 /* ---------- Toast ---------- */

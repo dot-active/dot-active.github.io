@@ -95,6 +95,8 @@ function newGameState() {
     tools,           // which footer tools are unlocked
     storage: {},     // goods kept for later: { corn: 3, ... }
     pets: [],        // hatched pets: { id, species, name, stats: { str, agi, vit, end, luk }, hatchedAt }
+    rats: { day: null, times: [] },  // the (game) day rats were planned for, and when the next ones come
+    messages: [],    // system messages: { id, at, icon, title, lines, read, fight }
     market: {
       prices,        // current price per crop
       change,        // +1 went up, -1 went down, 0 no change (for the arrows)
@@ -135,6 +137,8 @@ function loadGame() {
       tools,
       storage: { ...(data.storage || {}) },
       pets: Array.isArray(data.pets) ? data.pets : [],
+      rats: data.rats && Array.isArray(data.rats.times) ? data.rats : fresh.rats,
+      messages: Array.isArray(data.messages) ? data.messages : [],
       market: {
         ...fresh.market,
         ...m,
