@@ -97,16 +97,18 @@ const CONFIG = {
     meat: {
       name: 'Meat',
       icon: '🥩',
-      basePrice: 15,         // average coins the Market pays for one (a pig makes 5)
+      basePrice: 15,         // average coins the Market pays for one (a pig makes 5, a sheep 6)
     },
   },
 
-  // --- Butcher: turns 1 Big Pig into Meat ---
-  // Drag a Big Pig (from a pen or from Storage) onto a Butcher.
+  // --- Butcher: turns a Big Pig or a Sheep into Meat ---
+  // Drag one (from a pen or from Storage) onto a Butcher.
   butcher: {
-    input: 'bigPig',              // goods it takes
-    output: 'meat',               // goods it makes
-    outputCount: 5,               // how many it makes from one input
+    // What it takes (goods id) → what it makes, and how many.
+    recipes: {
+      bigPig:   { output: 'meat', count: 5 },   // a Big Pig (sells ~50) → 5 Meat (~75)
+      bigSheep: { output: 'meat', count: 6 },   // a Sheep   (sells ~60) → 6 Meat (~90)
+    },
     workTimeMs: 10 * 60 * 1000,   // how long it takes (10 minutes)
   },
 

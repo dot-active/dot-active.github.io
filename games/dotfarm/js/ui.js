@@ -389,7 +389,7 @@ function startStorageDrag(row, e) {
         if (isOverMarket(x, y)) return sellFromStorage(id);
         const i = tileIndexAt(x, y);
         if (i < 0) return false;
-        if (id === CONFIG.butcher.input && canButcher(i)) return butcherFromStorage(i);
+        if (CONFIG.butcher.recipes[id] && canButcher(i)) return butcherFromStorage(i, id);
         if (id === CONFIG.petHouse.fuel && canAddWool(i)) return addWoolFromStorage(i);
         if (canAddFood(i, id)) return addFoodFromStorage(i, id);
         return feedFromStorage(id, i);   // feed a growing animal
@@ -476,9 +476,9 @@ function tileMenuSpec(i) {
   if (tile.building && tile.building.type === 'petHouse') return petHouseMenuSpec(i);
   if (tile.building && tile.building.type === 'butcher') {
     const b = CONFIG.buildings.butcher, bc = CONFIG.butcher;
-    const input = goodsInfo(bc.input), out = goodsInfo(bc.output);
     const remove = { icon: '🗑️', label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) };
     if (tile.output) {
+      const out = goodsInfo(tile.output.id);
       return {
         kind: 'butcher-done', icon: out.icon, name: `${out.name} ×${tile.output.count}`,
         actions: [
@@ -499,13 +499,16 @@ function tileMenuSpec(i) {
         ],
       };
     }
-    const have = state.storage[bc.input] || 0;
+    // One button per animal it can take: "Use Big Pig (2)", "Use Sheep (0)".
     return {
       kind: 'butcher', icon: b.icon, name: b.name,
       actions: [
-        { icon: input.icon, label: `Use ${input.name} (${have})`,
-          why: have ? '' : `No ${input.name} in Storage — drag one here from a pen`,
-          run: () => butcherFromStorage(i) },
+        ...Object.entries(bc.recipes).map(([id, r]) => {
+          const input = goodsInfo(id), out = goodsInfo(r.output), have = state.storage[id] || 0;
+          return { icon: input.icon, label: `Use ${input.name} (${have}) → ${out.icon}×${r.count}`,
+            why: have ? '' : `No ${input.name} in Storage — drag one here from a pen`,
+            run: () => butcherFromStorage(i, id) };
+        }),
         remove,
       ],
     };

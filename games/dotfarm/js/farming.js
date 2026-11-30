@@ -264,7 +264,7 @@ function highlightFeedTarget(foodId, x, y) {
   const t = state.tiles[i];
   if (t.animal) {
     $('field').children[i].classList.add(canFeed(foodId, i) ? 'drop-ok' : 'drop-bad');
-  } else if (t.building && t.building.type === 'butcher' && foodId === CONFIG.butcher.input) {
+  } else if (t.building && t.building.type === 'butcher' && CONFIG.butcher.recipes[foodId]) {
     // A Big Pig over a Butcher: green if it is free.
     $('field').children[i].classList.add(canButcher(i) ? 'drop-ok' : 'drop-bad');
   } else if (t.building && t.building.type === 'petHouse' && CONFIG.petHouse.foods.includes(foodId)) {
@@ -519,7 +519,7 @@ function removeBuilding(index) {
 }
 
 /* =========================================================
-   BUTCHER — 1 Big Pig → 5 Meat in 10 minutes
+   BUTCHER — 1 Big Pig → 5 Meat, 1 Sheep → 6 Meat (10 minutes)
    ========================================================= */
 // Is this tile an idle Butcher (not working, nothing waiting)?
 function canButcher(index) {
@@ -527,10 +527,10 @@ function canButcher(index) {
   return !!t && !!t.building && t.building.type === 'butcher' && !t.job && !t.output;
 }
 
-function startButchering(index) {
-  state.tiles[index].job = { doneAt: gameNow() + CONFIG.butcher.workTimeMs };
+function startButchering(index, input) {
+  state.tiles[index].job = { doneAt: gameNow() + CONFIG.butcher.workTimeMs, input };
   renderTile(index);
-  showToast(`${CONFIG.buildings.butcher.icon} Making ${goodsInfo(CONFIG.butcher.output).name}…`);
+  showToast(`${CONFIG.buildings.butcher.icon} Making ${goodsInfo(CONFIG.butcher.recipes[input].output).name}…`);
   saveGame();
 }
 
@@ -538,21 +538,21 @@ function startButchering(index) {
 function butcherFromField(animalIndex, butcherIndex) {
   const tile = state.tiles[animalIndex];
   if (!isGrown(tile) || !canButcher(butcherIndex)) return false;
-  if (CONFIG.animals[tile.animal.type].grownGoods !== CONFIG.butcher.input) return false;
+  const input = CONFIG.animals[tile.animal.type].grownGoods;
+  if (!CONFIG.butcher.recipes[input]) return false;
   tile.animal = null;
   renderTile(animalIndex);
-  startButchering(butcherIndex);
+  startButchering(butcherIndex, input);
   return true;
 }
 
-// A Big Pig taken from Storage.
-function butcherFromStorage(butcherIndex) {
-  const id = CONFIG.butcher.input;
-  if (!(state.storage[id] > 0) || !canButcher(butcherIndex)) return false;
+// A Big Pig / Sheep (id) taken from Storage.
+function butcherFromStorage(butcherIndex, id) {
+  if (!CONFIG.butcher.recipes[id] || !(state.storage[id] > 0) || !canButcher(butcherIndex)) return false;
   state.storage[id] -= 1;
   if (state.storage[id] === 0) delete state.storage[id];
   renderStorage();
-  startButchering(butcherIndex);
+  startButchering(butcherIndex, id);
   return true;
 }
 
@@ -561,8 +561,10 @@ function updateButchers(now) {
   let changed = false;
   state.tiles.forEach((t, i) => {
     if (t.job && now >= t.job.doneAt) {
+      // (jobs from older saves have no input: they were pigs)
+      const recipe = CONFIG.butcher.recipes[t.job.input] || CONFIG.butcher.recipes.bigPig;
       t.job = null;
-      t.output = { id: CONFIG.butcher.output, count: CONFIG.butcher.outputCount };
+      t.output = { id: recipe.output, count: recipe.count };
       renderTile(i);
       changed = true;
     }
