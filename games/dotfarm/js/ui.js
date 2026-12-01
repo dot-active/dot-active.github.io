@@ -15,11 +15,17 @@ function bringToFront(win) {
   win.style.zIndex = ++topZ;
 }
 
+// The tile grid shows while the Build window is open.
+function syncBuildGrid() {
+  document.body.classList.toggle('building', $('build-window').classList.contains('open'));
+}
+
 // side: 'right' or 'left', y: top position — where the window first appears.
 function openWindow(win, side = 'right', y = 80) {
   const firstTime = !win.style.left;
   win.classList.add('open');
   bringToFront(win);
+  syncBuildGrid();
   if (firstTime) {
     const x = side === 'left' ? 16 : window.innerWidth - win.offsetWidth - 16;
     placeWindow(win, x, y);
@@ -30,6 +36,7 @@ function openWindow(win, side = 'right', y = 80) {
 
 function closeWindow(win) {
   win.classList.remove('open');
+  syncBuildGrid();
 }
 
 function makeWindowDraggable(win) {
@@ -63,6 +70,7 @@ function makeWindowDraggable(win) {
 // handlers: { over(x, y), end(), drop(x, y) -> true if the drop worked }
 function startIconDrag(e, sourceEl, icon, handlers) {
   e.preventDefault();
+  document.body.classList.add('placing');   // show the tile grid while placing
   const r = sourceEl.getBoundingClientRect();
   const homeX = r.left + r.width / 2;    // where to snap back to
   const homeY = r.top + r.height / 2;
@@ -107,6 +115,7 @@ function startIconDrag(e, sourceEl, icon, handlers) {
   requestAnimationFrame(autoScroll);
   const finish = (ev, cancelled) => {
     scrolling = false;
+    document.body.classList.remove('placing');   // hide the tile grid again
     sourceEl.removeEventListener('pointermove', onMove);
     sourceEl.removeEventListener('pointerup', onUp);
     sourceEl.removeEventListener('pointercancel', onCancel);
