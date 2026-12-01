@@ -126,7 +126,7 @@ main {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: calc((100dvh - var(--header-h) - var(--footer-h)) * 0.30) 12px 8px;
+  padding: calc((100dvh - var(--header-h) - var(--footer-h)) * 0.36) 12px 8px;
 }
 .field {
   display: grid;
