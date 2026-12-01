@@ -1,4 +1,19 @@
 /* =========================================================
+   ICONS — every picture in the game is a PNG in assets/.
+   ICONS.xxx is the shared UI icon (coin, box, trash, ...).
+   Change an icon by swapping one file in assets/ — the code
+   below only ever carries the file path, never an emoji.
+   ========================================================= */
+const ICONS = {
+  coin: 'assets/coin.png', box: 'assets/storage.png', trash: 'assets/trash.png',
+  mail: 'assets/mail.png', timer: 'assets/timer.png', swords: 'assets/swords.png',
+  basket: 'assets/basket.png', lock: 'assets/lock.png', trophy: 'assets/trophy.png',
+  backpack: 'assets/backpack.png', sad: 'assets/sad.png', bowl: 'assets/bowl.png',
+  eyes: 'assets/eyes.png', ninja: 'assets/ninja.png', star: 'assets/star.png',
+  pencil: 'assets/pencil.png', party: 'assets/party.png', bolt: 'assets/bolt.png',
+  crit: 'assets/crit.png', seedling: 'assets/seedling.png',
+};
+/* =========================================================
    CONFIG — all game numbers live here. Change them freely!
    ========================================================= */
 const CONFIG = {
@@ -18,12 +33,12 @@ const CONFIG = {
   crops: {
     corn: {
       seedName: 'Corn Seed', // name shown in the shop
-      icon: '🌽',            // icon in the shop and while dragging
+      icon: 'assets/corn.png',            // icon in the shop and while dragging
       seedPrice: 10,         // coins to buy and plant one seed
-      seedlingIcon: '🌱',    // what the tile shows right after planting
+      seedlingIcon: 'assets/seedling.png',    // what the tile shows right after planting
       growTimeMs: 10 * 60 * 1000, // time from planting to ripe (10 minutes)
       name: 'Corn',          // name of the harvested crop in the Market
-      ripeIcon: '🌽',        // what the tile shows when ripe
+      ripeIcon: 'assets/corn.png',        // what the tile shows when ripe
       basePrice: 20,         // average coins the Market pays for one
     },
   },
@@ -31,7 +46,7 @@ const CONFIG = {
   // --- Tools you can buy in the Shop ---
   fertilizer: {
     name: 'Fertilizer',    // name shown in the shop
-    icon: '🧪',            // icon in the shop and while dragging
+    icon: 'assets/fertilizer.png',            // icon in the shop and while dragging
     price: 10,             // coins per use
     timeSavedMs: 9 * 60 * 1000,  // makes a growing crop ripen this much earlier (9 minutes)
   },
@@ -41,10 +56,10 @@ const CONFIG = {
   animals: {
     pig: {
       name: 'Baby Pig',      // name shown in the shop
-      icon: '🐷',            // baby pig: shop, dragging, and on the field (drawn smaller)
+      icon: 'assets/pig-baby.png',            // baby pig: shop, dragging, and on the field (drawn smaller)
       price: 30,             // coins to buy one
       growTimeMs: 10 * 60 * 1000, // time to grow into a big pig (10 minutes)
-      grownIcon: '🐖',       // big pig on the field
+      grownIcon: 'assets/pig.png',       // big pig on the field
       home: 'pigpen',        // building it must be placed in (the Animal Pen)
       grownGoods: 'bigPig',  // a big pig is sold / stored as these goods (see "products")
       food: 'corn',          // drag this onto a growing baby to feed it
@@ -60,10 +75,10 @@ const CONFIG = {
     },
     sheep: {
       name: 'Baby Sheep',
-      icon: '🐑',            // baby sheep (drawn smaller on the field)
+      icon: 'assets/sheep-baby.png',            // baby sheep (drawn smaller on the field)
       price: 40,
       growTimeMs: 10 * 60 * 1000, // time to grow up (10 minutes)
-      grownIcon: '🐏',       // grown sheep on the field
+      grownIcon: 'assets/sheep.png',       // grown sheep on the field
       home: 'pigpen',        // the same Animal Pen as pigs
       grownGoods: 'bigSheep',
       food: 'corn',
@@ -81,22 +96,22 @@ const CONFIG = {
   products: {
     bigPig: {
       name: 'Big Pig',
-      icon: '🐖',
+      icon: 'assets/pig.png',
       basePrice: 50,         // average coins the Market pays for one
     },
     bigSheep: {
       name: 'Sheep',
-      icon: '🐏',
+      icon: 'assets/sheep.png',
       basePrice: 60,
     },
     wool: {
       name: 'Wool',
-      icon: '🧶',
+      icon: 'assets/wool.png',
       basePrice: 20,
     },
     meat: {
       name: 'Meat',
-      icon: '🥩',
+      icon: 'assets/meat.png',
       basePrice: 15,         // average coins the Market pays for one (a pig makes 5, a sheep 6)
     },
   },
@@ -125,18 +140,18 @@ const CONFIG = {
   // Then add Wool to keep it warm: it hatches into one of the species below, picked at random.
   petEgg: {
     name: 'Pet Egg',
-    icon: '🥚',
+    icon: 'assets/egg.png',
     price: 100,
   },
   pets: {
     // The five stats, in the order they are shown, and what each one does.
     // (ids stay the same so old saves keep their points)
     stats: [
-      { id: 'str', name: 'Strength',  icon: '💪' },   // 力量 → battle: Attack + Defense  (biggest effect in battle)
-      { id: 'agi', name: 'Agility',   icon: '💨' },   // 敏捷 → battle: Speed;  stealing: get caught less / catch thieves at home
-      { id: 'vit', name: 'Vitality',  icon: '❤️' },   // 体力 → battle: HP;  farm: eats more per meal (more XP)
-      { id: 'end', name: 'Toughness', icon: '🛡️' },   // 耐力 → battle: Defense;  stealing: more trips per day
-      { id: 'luk', name: 'Luck',      icon: '🍀' },   // 幸运 → battle: Critical hits (smallest effect);  stealing: success rate
+      { id: 'str', name: 'Strength',  icon: 'assets/strength.png' },   // 力量 → battle: Attack + Defense  (biggest effect in battle)
+      { id: 'agi', name: 'Agility',   icon: 'assets/agility.png' },   // 敏捷 → battle: Speed;  stealing: get caught less / catch thieves at home
+      { id: 'vit', name: 'Vitality',  icon: 'assets/vitality.png' },   // 体力 → battle: HP;  farm: eats more per meal (more XP)
+      { id: 'end', name: 'Toughness', icon: 'assets/toughness.png' },   // 耐力 → battle: Defense;  stealing: more trips per day
+      { id: 'luk', name: 'Luck',      icon: 'assets/luck.png' },   // 幸运 → battle: Critical hits (smallest effect);  stealing: success rate
     ],
     // Battle numbers made from the stats (action gauge + turn battles).
     // Balanced by simulating many fights so Strength matters most and Luck least.
@@ -170,15 +185,15 @@ const CONFIG = {
     // The species an egg can hatch into (equal chance each).
     // icon + accessory are drawn on top of each other.
     species: {
-      lobster: { name: 'Clanker', kind: 'Armored Lobster',   icon: '🦞', accessory: '🛡️', accessorySpot: 'armor' },
-      weasel:  { name: 'Monty',   kind: 'Top-Hat Weasel',    icon: '🦦', accessory: '🎩', accessorySpot: 'hat' },
-      lizard:  { name: 'Snoots',  kind: 'Long-Snout Lizard', icon: '🐊', accessory: '',   accessorySpot: '' },
+      lobster: { name: 'Clanker', kind: 'Armored Lobster',   icon: 'assets/lobster.png', accessory: 'assets/toughness.png', accessorySpot: 'armor' },
+      weasel:  { name: 'Monty',   kind: 'Top-Hat Weasel',    icon: 'assets/weasel.png', accessory: 'assets/tophat.png', accessorySpot: 'hat' },
+      lizard:  { name: 'Snoots',  kind: 'Long-Snout Lizard', icon: 'assets/lizard.png', accessory: '',   accessorySpot: '' },
     },
   },
 
   newLand: {
     name: 'New Land',      // name shown in the shop
-    icon: '🚜',            // icon in the shop and while dragging
+    icon: 'assets/tractor.png',            // icon in the shop and while dragging
     price: 100,            // coins to turn one locked (grey) tile into an available one
   },
 
@@ -186,26 +201,26 @@ const CONFIG = {
   buildings: {
     pigpen: {              // (id kept as 'pigpen' so old saves still work)
       name: 'Animal Pen',
-      icon: '🐾',          // icon in the Build window, while dragging, and (faded) on an empty pen
+      icon: 'assets/pen.png',          // icon in the Build window, while dragging, and (faded) on an empty pen
       cost: 50,            // coins to build one
       size: 2,             // tiles it takes (2 side-by-side or one above the other)
       pen: true,           // animals live here (see "home" in animals): 1 pig OR 1 sheep per pen
     },
     warehouse: {
       name: 'Warehouse',
-      icon: '🏠',
+      icon: 'assets/warehouse.png',
       cost: 30,
       size: 1,
     },
     butcher: {
       name: 'Butcher',
-      icon: '🔪',
+      icon: 'assets/butcher.png',
       cost: 80,
       size: 1,
     },
     petHouse: {
       name: 'Pet House',
-      icon: '🛖',
+      icon: 'assets/pet-house.png',
       cost: 100,
       size: 1,
     },
@@ -236,7 +251,7 @@ const CONFIG = {
     // Stronger the more land you have opened: total stat points =
     // statsBase + statsPerTile x (opened tiles - starting tiles)   (10 tiles → 50, 30 → 100, 50 → 150)
     statsBase: 50, statsPerTile: 2.5,
-    name: 'Rat', icon: '🐀',
+    name: 'Rat', icon: 'assets/rat.png',
     catchUpDays: 1,               // when you come back, rats from at most this many past days still come
     maxMessages: 50,              // the Messages window keeps this many
   },
@@ -260,11 +275,11 @@ const CONFIG = {
   // --- Footer tools ---
   // "unlocked: true" means clickable from the start.
   tools: [
-    { id: 'shop',    icon: '🛒', label: 'Shop',    unlocked: true  },
-    { id: 'build',   icon: '🔨', label: 'Build',   unlocked: true  },
-    { id: 'market',  icon: '💰', label: 'Market',  unlocked: false }, // unlocks when the first crop ripens
-    { id: 'storage', icon: '📦', label: 'Storage', unlocked: true  },
-    { id: 'pets',    icon: '🐣', label: 'Pets',    unlocked: true  },
+    { id: 'shop',    icon: 'assets/shop.png', label: 'Shop',    unlocked: true  },
+    { id: 'build',   icon: 'assets/build.png', label: 'Build',   unlocked: true  },
+    { id: 'market',  icon: 'assets/market.png', label: 'Market',  unlocked: false }, // unlocks when the first crop ripens
+    { id: 'storage', icon: 'assets/storage.png', label: 'Storage', unlocked: true  },
+    { id: 'pets',    icon: 'assets/pets.png', label: 'Pets',    unlocked: true  },
   ],
 
   // --- Debug ---

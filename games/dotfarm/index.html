@@ -4,16 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Dot Farm</title>
+<link rel="icon" type="image/png" href="assets/seedling.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="title">🌱 Dot Farm</div>
-    <span class="debug-badge">⚡ x60</span>
+    <div class="title"><img class="ic title-logo" src="assets/seedling.png" alt=""> Dot Farm</div>
+    <span class="debug-badge"><img class="ic ic-inline" src="assets/bolt.png" alt=""> x60</span>
     <div class="header-right">
-      <div class="coins">🪙 <span id="coin-count">0</span></div>
-      <button class="msg-btn" id="msg-btn" aria-label="Messages">✉️<span class="msg-badge" id="msg-badge"></span></button>
+      <div class="coins"><img class="ic" src="assets/coin.png" alt="coins"> <span id="coin-count">0</span></div>
+      <button class="msg-btn" id="msg-btn" aria-label="Messages"><img class="ic" src="assets/mail.png" alt="Messages"><span class="msg-badge" id="msg-badge"></span></button>
     </div>
   </header>
 
@@ -27,8 +28,8 @@
 <!-- Shop window -->
 <div class="window grid-window" id="shop-window">
   <div class="window-title">
-    <span>🛒 Shop</span>
-    <button class="window-close" id="shop-close" aria-label="Close">✖</button>
+    <span class="win-title"><img class="ic" src="assets/shop.png" alt=""> Shop</span>
+    <button class="window-close" id="shop-close" aria-label="Close">&times;</button>
   </div>
   <div class="window-body">
     <div class="slot-grid" id="shop-items"></div>
@@ -39,13 +40,13 @@
 <!-- Market window -->
 <div class="window market-window" id="market-window">
   <div class="window-title">
-    <span>💰 Market</span>
-    <button class="window-close" id="market-close" aria-label="Close">✖</button>
+    <span class="win-title"><img class="ic" src="assets/market.png" alt=""> Market</span>
+    <button class="window-close" id="market-close" aria-label="Close">&times;</button>
   </div>
   <div class="window-body">
     <!-- Drop zone: the whole window accepts drops, this box explains it -->
     <div class="sell-zone" id="sell-zone">
-      <div class="sell-zone-icon" id="sell-zone-icon">🧺</div>
+      <div class="sell-zone-icon" id="sell-zone-icon"><img class="ic" src="assets/basket.png" alt=""></div>
       <div class="sell-zone-text">
         <div class="sell-zone-main" id="sell-zone-main">Drag goods here to sell</div>
         <div class="sell-zone-sub" id="sell-zone-sub">From your field or Storage</div>
@@ -53,15 +54,15 @@
     </div>
     <div class="market-head"><span>Item</span><span>Today's price</span></div>
     <div id="market-items"></div>
-    <div class="market-timer">⏱️ New prices in <b id="market-timer">0:30</b></div>
+    <div class="market-timer"><img class="ic ic-inline" src="assets/timer.png" alt=""> New prices in <b id="market-timer">0:30</b></div>
   </div>
 </div>
 
 <!-- Build window -->
 <div class="window grid-window" id="build-window">
   <div class="window-title">
-    <span>🔨 Build</span>
-    <button class="window-close" id="build-close" aria-label="Close">✖</button>
+    <span class="win-title"><img class="ic" src="assets/build.png" alt=""> Build</span>
+    <button class="window-close" id="build-close" aria-label="Close">&times;</button>
   </div>
   <div class="window-body">
     <div class="slot-grid" id="build-items"></div>
@@ -72,8 +73,8 @@
 <!-- Storage window -->
 <div class="window grid-window" id="storage-window">
   <div class="window-title">
-    <span>📦 Storage</span>
-    <button class="window-close" id="storage-close" aria-label="Close">✖</button>
+    <span class="win-title"><img class="ic" src="assets/storage.png" alt=""> Storage</span>
+    <button class="window-close" id="storage-close" aria-label="Close">&times;</button>
   </div>
   <div class="window-body">
     <div class="slot-grid" id="storage-items"></div>
@@ -84,8 +85,8 @@
 <!-- Pets window -->
 <div class="window pets-window" id="pets-window">
   <div class="window-title">
-    <span>🐣 Pets</span>
-    <button class="window-close" id="pets-close" aria-label="Close">✖</button>
+    <span class="win-title"><img class="ic" src="assets/pets.png" alt=""> Pets</span>
+    <button class="window-close" id="pets-close" aria-label="Close">&times;</button>
   </div>
   <div class="window-body">
     <div class="pets-list" id="pets-list"></div>
@@ -96,7 +97,7 @@
 <!-- "It hatched!" card -->
 <div class="hatch-overlay" id="hatch-overlay">
   <div class="hatch-card">
-    <div class="hatch-title">🎉 It hatched!</div>
+    <div class="hatch-title"><img class="ic ic-inline" src="assets/party.png" alt=""> It hatched!</div>
     <div id="hatch-pet"></div>
     <button class="hatch-ok" id="hatch-ok">Yay!</button>
   </div>
@@ -105,8 +106,8 @@
 <!-- Messages window -->
 <div class="window msg-window" id="msg-window">
   <div class="window-title">
-    <span>✉️ Messages</span>
-    <button class="window-close" id="msg-close" aria-label="Close">✖</button>
+    <span class="win-title"><img class="ic" src="assets/mail.png" alt=""> Messages</span>
+    <button class="window-close" id="msg-close" aria-label="Close">&times;</button>
   </div>
   <div class="window-body">
     <div class="msg-list" id="msg-list"></div>
@@ -116,7 +117,7 @@
 <!-- Fight replay -->
 <div class="fight-overlay" id="fight-overlay">
   <div class="fight-card">
-    <div class="fight-title" id="fight-title">⚔️ Fight</div>
+    <div class="fight-title" id="fight-title"><img class="ic ic-inline" src="assets/swords.png" alt=""> Fight</div>
     <div class="fight-arena">
       <div class="fighter" id="fighter-0">
         <div class="fighter-art"></div>
@@ -134,7 +135,7 @@
     </div>
     <div class="fight-log" id="fight-log"></div>
     <div class="fight-buttons">
-      <button class="fight-btn" id="fight-replay">↻ Replay</button>
+      <button class="fight-btn" id="fight-replay">Replay</button>
       <button class="fight-btn close" id="fight-close">Close</button>
     </div>
   </div>

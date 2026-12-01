@@ -42,7 +42,7 @@ function updateRats(now) {
     renderStorage();
     renderPets();
     renderMessages();
-    showToast(`${cfg.icon} ${came > 1 ? came + ' rats' : 'A rat'} came! See ✉️ Messages`);
+    showToast(`${cfg.icon} ${came > 1 ? came + ' rats' : 'A rat'} came! See ${ICONS.mail} Messages`);
     saveGame();
   }
 }
@@ -78,11 +78,11 @@ function ratVisit(at) {
   if (!guards.length) {
     lines.push('No pet was home to guard the farm.');
   } else if (!spotter) {
-    lines.push(`👀 Nobody spotted it${guards.length > 1 ? ` (${guards.length} pets on guard)` : ''}.`);
+    lines.push(`${ICONS.eyes} Nobody spotted it${guards.length > 1 ? ` (${guards.length} pets on guard)` : ''}.`);
   } else {
     fight = simulateBattle(petFighter(spotter), ratFighter(rat));
     stopped = fight.winner === 0;
-    lines.push(`👀 ${escapeHtml(spotter.name)} spotted it! ⚔️ ${stopped
+    lines.push(`${ICONS.eyes} ${escapeHtml(spotter.name)} spotted it! ${ICONS.swords} ${stopped
       ? `${escapeHtml(spotter.name)} won — the rat ran away.`
       : `${escapeHtml(spotter.name)} lost the fight…`}`);
   }
@@ -106,7 +106,7 @@ function ratVisit(at) {
     const list = Object.entries(taken).map(([k, n]) => n > 1 ? `${k} ×${n}` : k);
     if (list.length) {
       title = 'A rat stole from you!';
-      lines.push(`Stole: <b>${list.join(', ')}</b>`);
+      lines.push(`Stole: <b>${iconsIn(list.join(', '))}</b>`);
     } else {
       title = 'A rat came, but took nothing';
       lines.push(found ? `It tried ${tries} time${tries > 1 ? 's' : ''} but got nothing.` : 'There was nothing it could take.');
@@ -115,7 +115,7 @@ function ratVisit(at) {
   addMessage({ at, icon: CONFIG.rats.icon, title, lines, fight });
 }
 
-const statLine = s => CONFIG.pets.stats.map(st => `${st.icon}${s[st.id]}`).join(' ');
+const statLine = s => CONFIG.pets.stats.map(st => `${iconHtml(st.icon, st.name)}${s[st.id]}`).join(' ');
 
 /* ---------- What a rat can take ---------- */
 // Everything except grown livestock: Storage, crops, baby animals, pen
@@ -230,12 +230,12 @@ function renderMessages() {
   const unread = state.messages.filter(m => !m.read).length;
   $('msg-badge').textContent = unread > 9 ? '9+' : unread || '';
   $('msg-list').innerHTML = state.messages.length === 0
-    ? `<div class="msg-empty">No messages yet.<br>If a rat ${CONFIG.rats.icon} visits, you'll hear about it here.</div>`
+    ? `<div class="msg-empty">No messages yet.<br>If a rat ${iconHtml(CONFIG.rats.icon, 'rat')} visits, you'll hear about it here.</div>`
     : state.messages.map(m => `
       <div class="msg${m.read ? '' : ' unread'}">
-        <div class="msg-head"><span class="msg-icon">${m.icon}</span>
+        <div class="msg-head"><span class="msg-icon">${iconHtml(m.icon)}</span>
           <div><div class="msg-title">${m.title}</div><div class="msg-time">${formatWhen(m.at)}</div></div></div>
-        ${m.lines.map(l => `<div class="msg-line">${l}</div>`).join('')}
+        ${m.lines.map(l => `<div class="msg-line">${iconsIn(l)}</div>`).join('')}
         ${m.fight ? `<button class="watch-fight" data-msg="${m.id}">▶ Watch fight</button>` : ''}
       </div>`).join('');
 }
@@ -264,16 +264,16 @@ function replayFight() {
   const full = CONFIG.pets.combat.gaugeFull;
   const el = [0, 1].map(i => $('fighter-' + i));
   f.fighters.forEach((ft, i) => {
-    el[i].querySelector('.fighter-art').innerHTML = ft.species ? petArtHtml(ft.species) : `<span class="pet-art"><span class="pet-base">${ft.icon}</span></span>`;
+    el[i].querySelector('.fighter-art').innerHTML = ft.species ? petArtHtml(ft.species) : `<span class="pet-art"><span class="pet-base">${iconHtml(ft.icon)}</span></span>`;
     el[i].querySelector('.fighter-name').textContent = ft.name;
     el[i].classList.remove('won', 'lost');
   });
-  $('fight-title').textContent = `⚔️ ${f.fighters[0].name} vs ${f.fighters[1].name}`;
+  $('fight-title').innerHTML = `${iconHtml(ICONS.swords)} ${escapeHtml(f.fighters[0].name)} vs ${escapeHtml(f.fighters[1].name)}`;
   $('fight-log').innerHTML = '';
   const hp = f.fighters.map(ft => ft.maxHp), g = f.g0.slice();
   const show = () => el.forEach((e, i) => {
     e.querySelector('.hp span').style.width = `${hp[i] / f.fighters[i].maxHp * 100}%`;
-    e.querySelector('.hp-label').textContent = `❤️ ${Math.round(hp[i])} / ${f.fighters[i].maxHp}`;
+    e.querySelector('.hp-label').innerHTML = `${iconHtml(ICONS.vitality)} ${Math.round(hp[i])} / ${f.fighters[i].maxHp}`;
     e.querySelector('.gauge span').style.width = `${Math.min(1, g[i] / full) * 100}%`;
   });
   show();
@@ -287,14 +287,14 @@ function replayFight() {
       g[ev.by] -= full;
       hp[0] = ev.hp[0]; hp[1] = ev.hp[1];
       animateHit(el[ev.by], el[1 - ev.by], ev);
-      logFight(`${escapeHtml(f.fighters[ev.by].name)} hits for <b>${ev.dmg}</b>${ev.crit ? ' <span class="crit">💥 CRIT!</span>' : ''}`);
+      logFight(`${escapeHtml(f.fighters[ev.by].name)} hits for <b>${ev.dmg}</b>${ev.crit ? ` <span class="crit">${ICONS.crit} CRIT!</span>` : ''}`);
     }
     show();
     if (next >= f.events.length) {
       clearInterval(fightTimer);
       el[f.winner].classList.add('won');
       el[1 - f.winner].classList.add('lost');
-      logFight(`🏆 <b>${escapeHtml(f.fighters[f.winner].name)} wins!</b>`);
+      logFight(`${ICONS.trophy} <b>${escapeHtml(f.fighters[f.winner].name)} wins!</b>`);
     }
   }, FIGHT_BEAT_MS);
 }
@@ -312,6 +312,6 @@ function animateHit(attacker, target, ev) {
 
 function logFight(html) {
   const log = $('fight-log');
-  log.insertAdjacentHTML('beforeend', `<div>${html}</div>`);
+  log.insertAdjacentHTML('beforeend', `<div>${iconsIn(html)}</div>`);
   log.scrollTop = log.scrollHeight;
 }

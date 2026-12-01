@@ -59,7 +59,7 @@ function makeWindowDraggable(win) {
    fails it snaps back to where it came from.
    ========================================================= */
 // sourceEl: element the drag started on (gets the pointer capture)
-// icon:     emoji to show while dragging
+// icon:     PNG path to show while dragging
 // handlers: { over(x, y), end(), drop(x, y) -> true if the drop worked }
 function startIconDrag(e, sourceEl, icon, handlers) {
   e.preventDefault();
@@ -69,7 +69,7 @@ function startIconDrag(e, sourceEl, icon, handlers) {
 
   const ghost = document.createElement('div');
   ghost.className = 'drag-ghost';
-  ghost.textContent = icon;
+  ghost.innerHTML = iconHtml(icon);
   document.body.appendChild(ghost);
   const moveGhost = (x, y) => { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; };
   moveGhost(e.clientX, e.clientY);
@@ -326,7 +326,7 @@ function startOutputDrag(tileEl, e) {
 // Pay for one, if there are enough coins.
 function payForShopGoods(id) {
   const price = CONFIG.shopGoods[id];
-  if (state.coins < price) { showToast('Not enough coins! 🪙'); return false; }
+  if (state.coins < price) { showToast(`Not enough coins! ${ICONS.coin}`); return false; }
   state.coins -= price;
   renderCoins();
   return true;
@@ -347,7 +347,7 @@ function startBuyGoodsDrag(item, e) {
     },
     drop(x, y) {
       if (isOverStorage(x, y)) {
-        if (state.coins < CONFIG.shopGoods[id]) { showToast('Not enough coins! 🪙'); return false; }
+        if (state.coins < CONFIG.shopGoods[id]) { showToast(`Not enough coins! ${ICONS.coin}`); return false; }
         if (!roomInStorage(id)) return false;
         payForShopGoods(id);
         state.storage[id] = (state.storage[id] || 0) + 1;
@@ -455,9 +455,9 @@ function tileMenuSpec(i) {
       kind: 'animal', icon: grown ? a.grownIcon : a.icon,
       name: grown ? goodsInfo(a.grownGoods).name : a.name,
       actions: [
-        { icon: '📦', label: 'Collect', why: notYet || noWarehouse, run: () => storeAnimal(i) },
-        { icon: '🪙', label: 'Sell', why: notYet, run: () => sellAnimal(i) },
-        { icon: '🗑️', label: 'Remove', why: '', remove: true, run: () => removeAnimal(i) },
+        { icon: ICONS.box, label: 'Collect', why: notYet || noWarehouse, run: () => storeAnimal(i) },
+        { icon: ICONS.coin, label: 'Sell', why: notYet, run: () => sellAnimal(i) },
+        { icon: ICONS.trash, label: 'Remove', why: '', remove: true, run: () => removeAnimal(i) },
       ],
     };
   }
@@ -466,35 +466,35 @@ function tileMenuSpec(i) {
     return {
       kind: 'product', icon: p.icon, name: p.name,
       actions: [
-        { icon: '📦', label: 'Collect', why: noWarehouse, run: () => storeProduct(i) },
-        { icon: '🪙', label: 'Sell', why: goodsInfo(tile.product) ? '' : `The Market doesn't buy ${p.name}`,
+        { icon: ICONS.box, label: 'Collect', why: noWarehouse, run: () => storeProduct(i) },
+        { icon: ICONS.coin, label: 'Sell', why: goodsInfo(tile.product) ? '' : `The Market doesn't buy ${p.name}`,
           run: () => sellProduct(i) },
-        { icon: '🗑️', label: 'Remove', why: '', remove: true, run: () => { takeProduct(i); saveGame(); return true; } },
+        { icon: ICONS.trash, label: 'Remove', why: '', remove: true, run: () => { takeProduct(i); saveGame(); return true; } },
       ],
     };
   }
   if (tile.building && tile.building.type === 'petHouse') return petHouseMenuSpec(i);
   if (tile.building && tile.building.type === 'butcher') {
     const b = CONFIG.buildings.butcher, bc = CONFIG.butcher;
-    const remove = { icon: '🗑️', label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) };
+    const remove = { icon: ICONS.trash, label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) };
     if (tile.output) {
       const out = goodsInfo(tile.output.id);
       return {
         kind: 'butcher-done', icon: out.icon, name: `${out.name} ×${tile.output.count}`,
         actions: [
-          { icon: '📦', label: 'Collect', why: noWarehouse, run: () => storeOutput(i) },
-          { icon: '🪙', label: 'Sell all', why: '', run: () => sellOutput(i) },
+          { icon: ICONS.box, label: 'Collect', why: noWarehouse, run: () => storeOutput(i) },
+          { icon: ICONS.coin, label: 'Sell all', why: '', run: () => sellOutput(i) },
           remove,
         ],
       };
     }
     if (tile.job) {
-      const wait = `Ready in ${formatTime(tile.job.doneAt - gameNow())} ⏱️`;
+      const wait = `Ready in ${formatTime(tile.job.doneAt - gameNow())}`;
       return {
         kind: 'butcher-busy', icon: b.icon, name: `${b.name} · working`,
         actions: [
-          { icon: '📦', label: 'Collect', why: wait, run: () => false },
-          { icon: '🪙', label: 'Sell', why: wait, run: () => false },
+          { icon: ICONS.box, label: 'Collect', why: wait, run: () => false },
+          { icon: ICONS.coin, label: 'Sell', why: wait, run: () => false },
           remove,
         ],
       };
@@ -505,7 +505,7 @@ function tileMenuSpec(i) {
       actions: [
         ...Object.entries(bc.recipes).map(([id, r]) => {
           const input = goodsInfo(id), out = goodsInfo(r.output), have = state.storage[id] || 0;
-          return { icon: input.icon, label: `Use ${input.name} (${have}) → ${out.icon}×${r.count}`,
+          return { icon: input.icon, label: `Use ${input.name} (${have}) → ${out.name} ×${r.count}`,
             why: have ? '' : `No ${input.name} in Storage — drag one here from a pen`,
             run: () => butcherFromStorage(i, id) };
         }),
@@ -518,7 +518,7 @@ function tileMenuSpec(i) {
     return {
       kind: 'building', icon: b.icon, name: b.name,
       actions: [
-        { icon: '🗑️', label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) },
+        { icon: ICONS.trash, label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) },
       ],
     };
   }
@@ -529,9 +529,9 @@ function tileMenuSpec(i) {
     return {
       kind: 'crop', icon: ripe ? c.ripeIcon : c.seedlingIcon, name: c.name,
       actions: [
-        { icon: '📦', label: 'Collect', why: notYet || noWarehouse, run: () => storeCrop(i) },
-        { icon: '🪙', label: 'Sell', why: notYet, run: () => sellCrop(i) },
-        { icon: '🗑️', label: 'Remove', why: '', remove: true, run: () => removeCrop(i) },
+        { icon: ICONS.box, label: 'Collect', why: notYet || noWarehouse, run: () => storeCrop(i) },
+        { icon: ICONS.coin, label: 'Sell', why: notYet, run: () => sellCrop(i) },
+        { icon: ICONS.trash, label: 'Remove', why: '', remove: true, run: () => removeCrop(i) },
       ],
     };
   }
@@ -585,14 +585,14 @@ const menuSig = spec => JSON.stringify([spec.icon, spec.name, spec.actions.map(a
 function drawTileMenu(spec) {
   const menu = $('tile-menu');
   menu.dataset.sig = menuSig(spec);
-  menu.innerHTML = `<div class="menu-title"><span class="icon">${spec.icon}</span><span>${spec.name}</span></div>`;
+  menu.innerHTML = `<div class="menu-title"><span class="icon">${iconHtml(spec.icon, spec.name)}</span><span>${spec.name}</span></div>`;
   spec.actions.forEach((act, n) => {
     const btn = document.createElement('button');
     btn.dataset.action = n;
     btn.className = (act.remove ? 'remove' : '') + (act.why ? ' off' : '');
     btn.setAttribute('aria-disabled', act.why ? 'true' : 'false');
-    if (act.why) btn.title = act.why;
-    btn.innerHTML = `<span>${act.icon}</span><span>${act.label}</span>`;
+    if (act.why) btn.title = act.why.replace(/assets\/[a-z0-9-]+\.png/g, '').trim();
+    btn.innerHTML = `<span>${iconHtml(act.icon)}</span><span>${iconsIn(act.label)}</span>`;
     menu.appendChild(btn);
   });
 }

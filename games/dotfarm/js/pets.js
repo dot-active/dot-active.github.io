@@ -61,7 +61,7 @@ function placeEgg(i) {
   if (!canPlaceEgg(i)) return false;
   const price = CONFIG.petEgg.price;
   if (state.coins < price) {
-    showToast('Not enough coins! 🪙');
+    showToast(`Not enough coins! ${ICONS.coin}`);
     return false;
   }
   state.coins -= price;
@@ -215,7 +215,7 @@ function petRunsAway(i) {
   t.nextMealAt = null;
   stopHunger(t);
   renderTile(i);
-  if (pet) showToast(`${CONFIG.pets.species[pet.species].icon} ${pet.name} ran away… 😢`);
+  if (pet) showToast(`${CONFIG.pets.species[pet.species].icon} ${pet.name} ran away… ${ICONS.sad}`);
 }
 
 // Runs every tick. Catches up on meals missed while the page was closed;
@@ -267,18 +267,18 @@ function updatePetMeals(now) {
 function petHouseMenuSpec(i) {
   const t = state.tiles[i], house = CONFIG.buildings.petHouse;
   const egg = CONFIG.petEgg, fuel = goodsInfo(CONFIG.petHouse.fuel);
-  const remove = { icon: '🗑️', label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) };
+  const remove = { icon: ICONS.trash, label: 'Remove', why: removeBuildingBlocker(i), remove: true, run: () => removeBuilding(i) };
   const pet = t.pet && petById(t.pet);
   if (pet) {
     const ph = CONFIG.petHouse;
     const count = t.food ? t.food.count : 0;
-    const status = isRunningAway(t) ? 'Feed me now or I will run away! 🎒'
-      : t.hungry ? 'Hungry! Add food 🍽️'
+    const status = isRunningAway(t) ? `Feed me now or I will run away! ${ICONS.backpack}`
+      : t.hungry ? `Hungry! Add food ${ICONS.bowl}`
       : `${count}/${ph.maxFood} food · next meal in ${formatTime(t.nextMealAt - gameNow())}`;
     return {
       kind: 'petHouse-pet', icon: CONFIG.pets.species[pet.species].icon, name: pet.name,
       actions: [
-        { icon: isRunningAway(t) ? '🎒' : t.hungry ? '😢' : '🍽️',
+        { icon: isRunningAway(t) ? ICONS.backpack : t.hungry ? ICONS.sad : ICONS.bowl,
           label: isRunningAway(t) ? "I'm running away!" : t.hungry ? 'I need food!' : `${count}/${ph.maxFood} food`,
           why: status, run: () => false },
         ...ph.foods.map(foodId => {
@@ -292,10 +292,10 @@ function petHouseMenuSpec(i) {
   }
   const chance = Math.round(CONFIG.petHouse.hatchChance * 100);
   if (t.incubate) {
-    const wait = `${chance}% chance to hatch in ${formatTime(t.incubate.doneAt - gameNow())} ⏱️`;
+    const wait = `${chance}% chance to hatch in ${formatTime(t.incubate.doneAt - gameNow())}`;
     return {
       kind: 'petHouse-warm', icon: egg.icon, name: `${egg.name} · warming`,
-      actions: [{ icon: '⏱️', label: formatTime(t.incubate.doneAt - gameNow()), why: wait, run: () => false }, remove],
+      actions: [{ icon: ICONS.timer, label: formatTime(t.incubate.doneAt - gameNow()), why: wait, run: () => false }, remove],
     };
   }
   if (t.egg) {
@@ -306,7 +306,7 @@ function petHouseMenuSpec(i) {
         { icon: fuel.icon, label: `Add ${fuel.name} (${have})`,
           why: have ? '' : `No ${fuel.name} in Storage — drag one here from a pen`,
           run: () => addWoolFromStorage(i) },
-        { icon: '🗑️', label: 'Throw egg away', why: '', remove: true, run: () => discardEgg(i) },
+        { icon: ICONS.trash, label: 'Throw egg away', why: '', remove: true, run: () => discardEgg(i) },
         remove,
       ],
     };
@@ -337,8 +337,8 @@ const escapeHtml = s => String(s).replace(/[&<>"']/g, c =>
 // The pet picture: species emoji + its accessory on top.
 function petArtHtml(speciesId) {
   const sp = CONFIG.pets.species[speciesId];
-  const acc = sp.accessory ? `<span class="pet-acc acc-${sp.accessorySpot}">${sp.accessory}</span>` : '';
-  return `<span class="pet-art pet-${speciesId}"><span class="pet-base">${sp.icon}</span>${acc}</span>`;
+  const acc = sp.accessory ? `<span class="pet-acc acc-${sp.accessorySpot}">${iconHtml(sp.accessory)}</span>` : '';
+  return `<span class="pet-art pet-${speciesId}"><span class="pet-base">${iconHtml(sp.icon)}</span>${acc}</span>`;
 }
 
 // Name, species and the five stat bars.
@@ -346,11 +346,11 @@ function petArtHtml(speciesId) {
 function petStatusHtml(pet) {
   const t = state.tiles.find(tile => tile.pet === pet.id);
   if (!t) return '';
-  return `<div class="pet-status${t.hungry ? ' hungry' : ''}" data-pet="${pet.id}">${petStatusText(t)}</div>`;
+  return `<div class="pet-status${t.hungry ? ' hungry' : ''}" data-pet="${pet.id}">${iconsIn(petStatusText(t))}</div>`;
 }
 function petStatusText(t) {
-  if (isRunningAway(t)) return "🎒 Wants to run away! Feed it now";
-  if (t.hungry) return '😢 Hungry! Add food to its Pet House';
+  if (isRunningAway(t)) return `${ICONS.backpack} Wants to run away! Feed it now`;
+  if (t.hungry) return `${ICONS.sad} Hungry! Add food to its Pet House`;
   const food = t.food ? `${goodsInfo(t.food.id).icon} ${t.food.count}/${CONFIG.petHouse.maxFood}` : 'no food';
   return `${CONFIG.buildings.petHouse.icon} Home · ${food} · next meal ${formatTime(t.nextMealAt - gameNow())}`;
 }
@@ -360,8 +360,8 @@ function refreshPetStatus() {
   document.querySelectorAll('#pets-list .pet-status[data-pet]').forEach(el => {
     const t = state.tiles.find(tile => tile.pet === el.dataset.pet);
     if (!t) return;
-    const text = petStatusText(t);
-    if (el.textContent !== text) el.textContent = text;
+    const text = iconsIn(petStatusText(t));
+    if (el.innerHTML !== text) el.innerHTML = text;
     el.classList.toggle('hungry', !!t.hungry);
   });
 }
@@ -403,19 +403,19 @@ function petLifeStats(pet) {
 function petCombatHtml(pet) {
   const b = petCombatStats(pet), f = petLifeStats(pet), pct = v => `${Math.round(v * 100)}%`;
   const group = (title, chips) => `<div class="chip-title">${title}</div><div class="pet-combat">${chips.map(([icon, v, label]) =>
-    `<div class="combat-chip" title="${label}"><b>${icon} ${v}</b><span>${label}</span></div>`).join('')}</div>`;
+    `<div class="combat-chip" title="${label}"><b>${iconHtml(icon)} ${v}</b><span>${label}</span></div>`).join('')}</div>`;
   return group('Battle', [
-    ['⚔️', Math.round(b.attack), 'Attack'],
-    ['🛡️', pct(b.defense), 'Defense'],
-    ['❤️', Math.round(b.hp), 'HP'],
-    ['💨', Math.round(b.speed), 'Speed'],
-    ['💥', pct(b.crit), 'Crit'],
+    [ICONS.swords, Math.round(b.attack), 'Attack'],
+    [ICONS.toughness, pct(b.defense), 'Defense'],
+    [ICONS.vitality, Math.round(b.hp), 'HP'],
+    [ICONS.agility, Math.round(b.speed), 'Speed'],
+    [ICONS.crit, pct(b.crit), 'Crit'],
   ]) + group('Farm & stealing', [
-    ['🍽️', f.mealSize, 'Food / meal'],
-    ['🎒', f.stealsPerDay, 'Steals / day'],
-    ['🍀', pct(f.stealSuccess), 'Steal works'],
-    ['🥷', pct(f.caught), 'Gets caught'],
-    ['👀', pct(f.catch), 'Catches thief'],
+    [ICONS.bowl, f.mealSize, 'Food / meal'],
+    [ICONS.backpack, f.stealsPerDay, 'Steals / day'],
+    [ICONS.luck, pct(f.stealSuccess), 'Steal works'],
+    [ICONS.ninja, pct(f.caught), 'Gets caught'],
+    [ICONS.eyes, pct(f.catch), 'Catches thief'],
   ]);
 }
 
@@ -427,7 +427,7 @@ function petCardHtml(pet, { rename = false, home = false } = {}) {
   const rows = stats.map(st => {
     const v = pet.stats[st.id] || 0;
     return `<div class="stat-row">
-        <span class="stat-name">${st.icon} ${st.name}</span>
+        <span class="stat-name">${iconHtml(st.icon, st.name)} ${st.name}</span>
         <span class="stat-bar"><span style="width:${Math.min(100, v / max * 100)}%"></span></span>
         <span class="stat-val">${v}</span>
       </div>`;
@@ -437,9 +437,9 @@ function petCardHtml(pet, { rename = false, home = false } = {}) {
         ${petArtHtml(pet.species)}
         <div class="pet-names">
           <div class="pet-name">${escapeHtml(pet.name)}${rename
-            ? ` <button class="pet-rename" data-pet="${pet.id}" aria-label="Rename" title="Rename">✏️</button>` : ''}</div>
+            ? ` <button class="pet-rename" data-pet="${pet.id}" aria-label="Rename" title="Rename">${iconHtml(ICONS.pencil, 'Rename')}</button>` : ''}</div>
           <div class="pet-kind">${sp.kind}</div>
-          <div class="pet-total">Total ${total} · ⭐ ${pet.xp || 0} XP</div>
+          <div class="pet-total">Total ${total} · ${iconHtml(ICONS.star, 'XP')} ${pet.xp || 0} XP</div>
         </div>
       </div>
       <div class="pet-stats">${rows}</div>
@@ -453,9 +453,9 @@ function renderPets() {
   list.innerHTML = state.pets.slice().reverse().map(p => petCardHtml(p, { rename: true, home: true })).join('');
   const egg = CONFIG.petEgg, house = CONFIG.buildings.petHouse, fuel = goodsInfo(CONFIG.petHouse.fuel);
   const how = `Build a ${house.icon} ${house.name}, put a ${egg.icon} ${egg.name} in it,<br>then add ${fuel.icon} ${fuel.name}: ${Math.round(CONFIG.petHouse.hatchChance * 100)}% chance to hatch after ${Math.round(CONFIG.petHouse.incubateMs / 60000)} min.`;
-  $('pets-hint').innerHTML = state.pets.length === 0
+  $('pets-hint').innerHTML = iconsIn(state.pets.length === 0
     ? `No pets yet!<br>${how}`
-    : `${state.pets.length} pet${state.pets.length > 1 ? 's' : ''} · ${how}`;
+    : `${state.pets.length} pet${state.pets.length > 1 ? 's' : ''} · ${how}`);
 }
 
 // Several eggs can hatch at once (e.g. after the page was closed): show them one by one.

@@ -12,7 +12,7 @@ function plantSeed(cropId, index) {
   const price = CONFIG.crops[cropId].seedPrice;
   if (!canPlantOn(index)) return false;
   if (state.coins < price) {
-    showToast('Not enough coins! 🪙');
+    showToast(`Not enough coins! ${ICONS.coin}`);
     return false;
   }
   state.coins -= price;
@@ -35,7 +35,7 @@ function useFertilizer(index, free = false) {
   const f = CONFIG.fertilizer;
   if (!canFertilize(index)) return false;
   if (!free && state.coins < f.price) {
-    showToast('Not enough coins! 🪙');
+    showToast(`Not enough coins! ${ICONS.coin}`);
     return false;
   }
   if (!free) state.coins -= f.price;
@@ -73,7 +73,7 @@ function placeAnimal(type, index, free = false) {
   const spot = animalSpot(type, index);
   if (spot < 0) return false;
   if (!free && state.coins < a.price) {
-    showToast('Not enough coins! 🪙');
+    showToast(`Not enough coins! ${ICONS.coin}`);
     return false;
   }
   if (!free) state.coins -= a.price;
@@ -293,14 +293,14 @@ function unlockLand(index) {
   const price = CONFIG.newLand.price;
   if (!canUnlockLand(index)) return false;
   if (state.coins < price) {
-    showToast('Not enough coins! 🪙');
+    showToast(`Not enough coins! ${ICONS.coin}`);
     return false;
   }
   state.coins -= price;
   state.tiles[index].unlocked = true;
   renderCoins();
   renderTile(index);
-  showToast('🚜 New land is ready!');
+  showToast(`${ICONS.tractor} New land is ready!`);
   saveGame();
   return true;
 }
@@ -317,7 +317,7 @@ function earnFromSale(cropId, count = 1) {
   const price = state.market.prices[cropId] * count;
   state.coins += price;
   renderCoins();
-  showToast(`Sold for 🪙 ${price}!`);
+  showToast(`Sold for ${ICONS.coin} ${price}!`);
   flashMarketSale(cropId, price, count);
 }
 
@@ -365,7 +365,7 @@ function roomInStorage(id, count = 1) {
   }
   const after = { ...state.storage, [id]: (state.storage[id] || 0) + count };
   if (storageSlotsUsed(after) > storageCapacity()) {
-    showToast('Storage is full! 📦');
+    showToast(`Storage is full! ${ICONS.box}`);
     return false;
   }
   return true;
@@ -453,7 +453,7 @@ function placeBuilding(type, index) {
   if (!spot) return false;
   const b = CONFIG.buildings[type];
   if (state.coins < b.cost) {
-    showToast('Not enough coins! 🪙');
+    showToast(`Not enough coins! ${ICONS.coin}`);
     return false;
   }
   state.coins -= b.cost;
@@ -478,9 +478,9 @@ function removeBuildingBlocker(index) {
   }
   if (b.type === 'petHouse') {
     const t = state.tiles[b.anchor];
-    if (t.pet) return 'Your pet lives here! 🏠';
-    if (t.incubate) return 'Wait until the egg is done! 🥚';
-    if (t.egg) return 'Take the egg out first! 🥚';
+    if (t.pet) return `Your pet lives here! ${CONFIG.buildings.petHouse.icon}`;
+    if (t.incubate) return `Wait until the egg is done! ${CONFIG.petEgg.icon}`;
+    if (t.egg) return `Take the egg out first! ${CONFIG.petEgg.icon}`;
   }
   if (b.type === 'butcher') {
     const t = state.tiles[b.anchor];
@@ -489,7 +489,7 @@ function removeBuildingBlocker(index) {
   if (b.type === 'warehouse') {
     const free = storageCapacity() - storageSlotsUsed();
     const need = CONFIG.storage.slotsPerWarehouse;
-    if (free < need) return `Storage needs ${need} empty slots first! 📦`;
+    if (free < need) return `Storage needs ${need} empty slots first! ${ICONS.box}`;
   }
   return '';
 }
@@ -639,7 +639,7 @@ function tick() {
   if (anyRipe && !state.tools.market) {
     state.tools.market = true;
     renderToolbar();
-    showToast('💰 The Market is open!');
+    showToast(`${ICONS.market} The Market is open!`);
     saveGame();
   }
 
