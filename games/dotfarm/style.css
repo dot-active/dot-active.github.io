@@ -117,9 +117,10 @@ header {
 /* ---------- Field ---------- */
 /* The field sits on the painted dirt yard: it starts about
    a third of the way down main (where the yard starts in
-   the background) and is ~48% of the viewport wide, so it
-   fits inside the yard even where the yard narrows on the
-   right in the lower rows. Tiles are transparent by default. */
+   the background) and is ~40% of the viewport wide, so it
+   fits inside the yard even where the yard narrows towards
+   the top. Tiles are coloured by state: developed land is
+   yellow dirt, undeveloped land is grass green. */
 main {
   flex: 1;
   min-height: 0;
@@ -135,7 +136,7 @@ main {
   background: transparent;
   /* Fill the painted yard while keeping tiles square.
      The grid's column/row counts and aspect ratio are set from CONFIG in JS. */
-  width: min(48vw, calc((100dvh - var(--header-h) - var(--footer-h)) * 0.96));
+  width: min(40vw, calc((100dvh - var(--header-h) - var(--footer-h)) * 0.8));
   aspect-ratio: var(--field-ratio);
   container-type: inline-size;   /* lets tiles size their emoji from the field width */
 }
@@ -167,16 +168,15 @@ main {
 /* Drop highlight while dragging a seed over the field */
 .tile.drop-ok  { outline: 4px solid #43a047; outline-offset: -4px; }
 .tile.drop-bad { outline: 4px solid #e53935; outline-offset: -4px; }
-/* Tiles are transparent by default: the painted dirt yard
-   shows through, so the field looks like a natural dirt
-   patch with crops and animals on it. Locked tiles are
-   transparent too — the grid only shows while placing or
-   building, so there is no visible grid by default. */
+/* Tile colours match the game: developed land is yellow
+   dirt, undeveloped land is grass. No outlines by default
+   — the field reads as a patchwork of dirt and grass, and
+   the white outlines only appear while placing or building. */
 .tile.open {
-  background: transparent;
+  background: #f2c230;
 }
 .tile.locked {
-  background: transparent;
+  background: #58b531;
 }
 /* ---------- The tile grid: hidden by default ----------
    The grid only appears while placing something (body.placing,
@@ -184,13 +184,11 @@ main {
    window is open (body.building). */
 body.placing .tile.open,
 body.building .tile.open {
-  background: rgba(255, 244, 200, .30);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9);
 }
 body.placing .tile.locked,
 body.building .tile.locked {
-  background: rgba(46, 90, 30, .32);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55);
 }
 
 /* ---------- Footer ---------- */
