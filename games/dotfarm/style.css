@@ -37,6 +37,17 @@
 .tile-icon { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .tile-icon img { width: 80%; height: 80%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
 .tile.baby .tile-icon img { width: 58%; height: 58%; }
+/* Scene sprites (assets/scene/) stand on the tile instead of
+   floating in its centre: they are taller than the tile, rooted
+   at its bottom edge, and scaled by row (--row-scale, set in JS)
+   so the front rows read bigger. The overflow goes upwards, over
+   the tile above, which paints first. The countdown moves to the
+   top of the tile so it never covers the sprite's base. */
+.tile.scene .tile-icon { align-items: flex-end; }
+.tile.scene .tile-icon img { width: 96%; height: 135%; object-fit: contain; object-position: bottom center; transform: scale(var(--row-scale, 1)); transform-origin: bottom center; }
+.tile.scene.baby .tile-icon img { width: 72%; height: 98%; }
+.tile[class*="bld-"].scene .tile-icon img { height: 150%; }
+.tile.scene .tile-timer { bottom: auto; top: 2%; }
 .shop-item .icon, .market-row .icon, .tool-btn .icon,
 .tile-menu .menu-title .icon, .msg-icon, .sell-zone-icon { display: flex; align-items: center; justify-content: center; }
 .shop-item .icon img { width: 38px; height: 38px; }

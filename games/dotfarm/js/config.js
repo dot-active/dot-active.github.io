@@ -33,12 +33,13 @@ const CONFIG = {
   crops: {
     corn: {
       seedName: 'Corn Seed', // name shown in the shop
-      icon: 'assets/corn.png',            // icon in the shop and while dragging
+      icon: 'assets/scene/corn-mature.png',   // icon in the shop and while dragging
       seedPrice: 10,         // coins to buy and plant one seed
-      seedlingIcon: 'assets/seedling.png',    // what the tile shows right after planting
+      seedlingIcon: 'assets/scene/corn-sprout.png',   // what the tile shows right after planting
+      growingIcon: 'assets/scene/corn-growing.png',  // what the tile shows halfway grown
       growTimeMs: 10 * 60 * 1000, // time from planting to ripe (10 minutes)
       name: 'Corn',          // name of the harvested crop in the Market
-      ripeIcon: 'assets/corn.png',        // what the tile shows when ripe
+      ripeIcon: 'assets/scene/corn-mature.png',   // what the tile shows when ripe
       basePrice: 20,         // average coins the Market pays for one
     },
   },
@@ -56,10 +57,10 @@ const CONFIG = {
   animals: {
     pig: {
       name: 'Baby Pig',      // name shown in the shop
-      icon: 'assets/pig-baby.png',            // baby pig: shop, dragging, and on the field (drawn smaller)
+      icon: 'assets/scene/pig-baby.png',         // baby pig: shop, dragging, and on the field (drawn smaller)
       price: 30,             // coins to buy one
       growTimeMs: 10 * 60 * 1000, // time to grow into a big pig (10 minutes)
-      grownIcon: 'assets/pig.png',       // big pig on the field
+      grownIcon: 'assets/scene/pig.png',    // big pig on the field
       home: 'pigpen',        // building it must be placed in (the Animal Pen)
       grownGoods: 'bigPig',  // a big pig is sold / stored as these goods (see "products")
       food: 'corn',          // drag this onto a growing baby to feed it
@@ -75,10 +76,10 @@ const CONFIG = {
     },
     sheep: {
       name: 'Baby Sheep',
-      icon: 'assets/sheep-baby.png',            // baby sheep (drawn smaller on the field)
+      icon: 'assets/scene/sheep-baby.png',         // baby sheep (drawn smaller on the field)
       price: 40,
       growTimeMs: 10 * 60 * 1000, // time to grow up (10 minutes)
-      grownIcon: 'assets/sheep.png',       // grown sheep on the field
+      grownIcon: 'assets/scene/sheep.png',    // grown sheep on the field
       home: 'pigpen',        // the same Animal Pen as pigs
       grownGoods: 'bigSheep',
       food: 'corn',
@@ -96,12 +97,12 @@ const CONFIG = {
   products: {
     bigPig: {
       name: 'Big Pig',
-      icon: 'assets/pig.png',
+      icon: 'assets/scene/pig.png',
       basePrice: 50,         // average coins the Market pays for one
     },
     bigSheep: {
       name: 'Sheep',
-      icon: 'assets/sheep.png',
+      icon: 'assets/scene/sheep.png',
       basePrice: 60,
     },
     wool: {
@@ -201,26 +202,26 @@ const CONFIG = {
   buildings: {
     pigpen: {              // (id kept as 'pigpen' so old saves still work)
       name: 'Animal Pen',
-      icon: 'assets/pen.png',          // icon in the Build window, while dragging, and (faded) on an empty pen
+      icon: 'assets/scene/pen.png',       // icon in the Build window, while dragging, and (faded) on an empty pen
       cost: 50,            // coins to build one
       size: 2,             // tiles it takes (2 side-by-side or one above the other)
       pen: true,           // animals live here (see "home" in animals): 1 pig OR 1 sheep per pen
     },
     warehouse: {
       name: 'Warehouse',
-      icon: 'assets/warehouse.png',
+      icon: 'assets/scene/warehouse.png',
       cost: 30,
       size: 1,
     },
     butcher: {
       name: 'Butcher',
-      icon: 'assets/butcher.png',
+      icon: 'assets/scene/butcher.png',
       cost: 80,
       size: 1,
     },
     petHouse: {
       name: 'Pet House',
-      icon: 'assets/pet-house.png',
+      icon: 'assets/scene/pet-house.png',
       cost: 100,
       size: 1,
     },

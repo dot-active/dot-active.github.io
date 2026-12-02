@@ -36,7 +36,7 @@ function iconsIn(text) {
   if (text == null) return '';
   let out = String(text);
   for (const [e, path] of Object.entries(EMOJI_ICON)) out = out.split(e).join(`<img class="ic ic-inline" src="${path}" alt="" draggable="false">`);
-  out = out.replace(/(assets\/[a-z0-9-]+\.png)/g, '<img class="ic ic-inline" src="$1" alt="" draggable="false">');
+  out = out.replace(/(assets\/[a-z0-9\/-]+\.png)/g, '<img class="ic ic-inline" src="$1" alt="" draggable="false">');
   return out;
 }
 function setIcon(el, src) { if (el) el.innerHTML = iconHtml(src); }
@@ -124,7 +124,9 @@ function renderTile(i) {
     if (isRipe(tile, now)) {
       icon = crop.ripeIcon;
     } else {
-      icon = crop.seedlingIcon;
+      // Three growth stages: sprout, then growing, then ripe.
+      const progress = (now - tile.crop.plantedAt) / crop.growTimeMs;
+      icon = progress < 0.5 ? crop.seedlingIcon : (crop.growingIcon || crop.seedlingIcon);
       timer = formatTime(crop.growTimeMs - (now - tile.crop.plantedAt));
     }
   }
@@ -138,6 +140,12 @@ function renderTile(i) {
   // let a sideways swipe scroll the field instead (see style.css).
   el.classList.toggle('grab', !!(tile.product || tile.output ||
     (tile.animal && isGrown(tile)) || (tile.crop && !tile.building && isRipe(tile))));
+  // Scene sprites (assets/scene/) are drawn taller than the tile,
+  // rooted at the tile's bottom edge, and scaled by row so the front
+  // rows read bigger (depth). Flat icons stay centred as before.
+  const row = Math.floor(i / CONFIG.fieldColumns);
+  el.style.setProperty('--row-scale', (0.85 + row * 0.075).toFixed(3));
+  el.classList.toggle('scene', icon.includes('scene/'));
   // Only touch the DOM when something changed.
   const iconEl = el.children[0], timerEl = el.children[1];
   if (iconEl.dataset.icon !== icon) { iconEl.dataset.icon = icon; setIcon(iconEl, icon); }
