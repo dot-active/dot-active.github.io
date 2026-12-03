@@ -1,10 +1,12 @@
 /* =========================================================
    STYLES — Painterly Farm: a painted 2.5D farm scene
    (assets/farm-bg.png, in the style of the reference image:
-   blue sky, mountains, lake, lush grass, a stone-edged
-   dirt yard in the middle where the field sits).
-   The field tiles are transparent by default — crops and
-   animals sit straight on the painted dirt. The tile grid
+   blue sky, mountains, river, windmill, farmhouse, lush
+   grass). The field is NOT a grid of squares: developed
+   land shows as soft, irregular tilled-soil patches that sit
+   straight on the painted grass, and undeveloped land is
+   just the grass itself — crops, animals and buildings
+   blend into the scene. The tile grid (white outlines)
    only appears while placing (body.placing) or while the
    Build window is open (body.building).
    Palette: wood #6B4423 / #7A4A21, outline #43301A,
@@ -151,20 +153,16 @@ main {
   /* Perspective field, like the mockup: the top edge tilts away
      so the field reads as a trapezoid — top narrower, front rows
      bigger — and the sprites stand on their tiles in depth.
-     The thick pale border is the stone edge around the field;
-     it tilts with the field, so it always frames it exactly. */
+     No frame, no border: the field is only its soil patches,
+     so it melts into the painted grass instead of sitting on
+     top of it as a separate board. */
   width: min(64vw, calc((100dvh - var(--header-h) - var(--footer-h)) * 1.7));
   aspect-ratio: var(--field-ratio);
   transform: rotateX(48deg);
   transform-origin: center bottom;
-  border: 12px solid #dcdccf;
-  outline: 3px solid #a9ab9d;
-  border-radius: 10px;
-  box-shadow: 0 14px 26px rgba(0,0,0,.22);
   container-type: inline-size;   /* lets tiles size their emoji from the field width */
 }
 .tile {
-  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -191,15 +189,34 @@ main {
 /* Drop highlight while dragging a seed over the field */
 .tile.drop-ok  { outline: 4px solid #43a047; outline-offset: -4px; }
 .tile.drop-bad { outline: 4px solid #e53935; outline-offset: -4px; }
-/* Tile colours match the game: developed land is yellow
-   dirt, undeveloped land is grass. No outlines by default
-   — the field reads as a patchwork of dirt and grass, and
-   the white outlines only appear while placing or building. */
+/* Tile ground: no neat squares. Developed land is a soft,
+   irregular tilled-soil patch — a brown blob with faint
+   furrows, darker at its base like a mound — so it reads as
+   part of the painted ground, not a coloured tile. Each
+   patch gets a slightly different blob shape and tone, so
+   the field never looks stamped out. Undeveloped land is
+   just the painted grass showing through: no fill at all.
+   No outlines by default — the white outlines only appear
+   while placing or building. */
 .tile.open {
-  background: #f2c230;
+  background:
+    radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
+    repeating-linear-gradient(102deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
+    radial-gradient(ellipse 88% 72% at 50% 55%, #d9b078 0%, #c08d4e 62%, rgba(192, 141, 78, 0) 84%);
+  border-radius: 48% 52% 55% 45% / 58% 54% 46% 52%;
 }
+.tile.open:nth-child(5n+2) { border-radius: 55% 45% 48% 52% / 52% 60% 40% 56%; }
+.tile.open:nth-child(5n+3) { border-radius: 44% 56% 50% 50% / 60% 48% 52% 46%; background:
+    radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
+    repeating-linear-gradient(96deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
+    radial-gradient(ellipse 88% 72% at 50% 55%, #d2a468 0%, #b98344 62%, rgba(185, 131, 68, 0) 84%); }
+.tile.open:nth-child(5n+4) { border-radius: 52% 48% 44% 56% / 54% 58% 42% 50%; }
+.tile.open:nth-child(5n+5) { border-radius: 46% 54% 58% 42% / 56% 50% 54% 44%; background:
+    radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
+    repeating-linear-gradient(108deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
+    radial-gradient(ellipse 88% 72% at 50% 55%, #dfba82 0%, #c79558 62%, rgba(199, 149, 88, 0) 84%); }
 .tile.locked {
-  background: #58b531;
+  background: transparent;
 }
 /* ---------- The tile grid: hidden by default ----------
    The grid only appears while placing something (body.placing,
@@ -929,10 +946,16 @@ footer {
     padding: 8px;
     scrollbar-width: thin;
   }
-  /* On phones the painted yard rarely lines up with the field,
-     so open tiles get a translucent soil tint instead of
+  /* On phones the painted grass rarely lines up with the field,
+     so open tiles keep their soil-patch look instead of
      relying on the background dirt. */
-  .tile.open { background: rgba(221, 175, 116, .55); }
+  .tile.open {
+    background:
+      radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
+      repeating-linear-gradient(102deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
+      radial-gradient(ellipse 88% 72% at 50% 55%, #d9b078 0%, #c08d4e 62%, rgba(192, 141, 78, 0) 84%);
+    border-radius: 48% 52% 55% 45% / 58% 54% 46% 52%;
+  }
   .field {
     flex: none;
     height: 100%;                   /* 100% of the space between header and toolbar */
