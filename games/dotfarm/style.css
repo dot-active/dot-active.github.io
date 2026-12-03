@@ -189,35 +189,22 @@ main {
 /* Drop highlight while dragging a seed over the field */
 .tile.drop-ok  { outline: 4px solid #43a047; outline-offset: -4px; }
 .tile.drop-bad { outline: 4px solid #e53935; outline-offset: -4px; }
-/* Tile ground: no neat squares. Developed land is a solid
-   tilled-soil patch whose SILHOUETTE is the blob — a strongly
-   irregular border-radius, a different lump for every fifth
-   tile — with faint furrows and a darker base so it reads as
-   a mound of earth, part of the painted ground, not a
-   coloured tile. Undeveloped land is only a whisper of
-   darker grass: just enough that the field's trapezoid still
-   reads, but it stays grass. No outlines by default — the
-   white outlines only appear while placing or building. */
+/* Tile ground: no neat squares. Developed land is a painted
+   soil mound (assets/scene/soil-1/2/3.png) — a genuinely
+   irregular, lumpy patch with furrows and clods, a different
+   mound on every third tile — so the field reads as tilled
+   earth, part of the painted ground, not a coloured tile.
+   Undeveloped land is a whisper of darker grass: just enough
+   that the field's trapezoid still reads, but it stays grass.
+   No outlines by default — the white outlines only appear
+   while placing or building. */
 .tile.open {
-  background:
-    repeating-linear-gradient(102deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
-    radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
-    #c99a5b;
-  border-radius: 64% 36% 58% 42% / 46% 62% 38% 56%;
-  box-shadow: inset 0 -8px 12px rgba(122, 84, 38, .30), inset 0 5px 9px rgba(255, 232, 185, .22);
+  background: url(assets/scene/soil-1.png) center / 102% 102% no-repeat;
 }
-.tile.open:nth-child(5n+2) { border-radius: 38% 62% 44% 56% / 60% 40% 64% 38%; }
-.tile.open:nth-child(5n+3) { border-radius: 56% 44% 66% 34% / 40% 58% 42% 60%; background:
-    repeating-linear-gradient(96deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
-    radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
-    #c2924f; }
-.tile.open:nth-child(5n+4) { border-radius: 42% 58% 36% 64% / 58% 44% 60% 40%; }
-.tile.open:nth-child(5n+5) { border-radius: 60% 40% 52% 48% / 42% 56% 44% 58%; background:
-    repeating-linear-gradient(108deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
-    radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
-    #d2a468; }
+.tile.open:nth-child(3n+2) { background-image: url(assets/scene/soil-2.png); }
+.tile.open:nth-child(3n+3) { background-image: url(assets/scene/soil-3.png); }
 .tile.locked {
-  background: radial-gradient(ellipse 72% 58% at 50% 56%, rgba(74, 116, 48, .16) 0%, rgba(74, 116, 48, 0) 78%);
+  background: radial-gradient(ellipse 72% 58% at 50% 56%, rgba(74, 116, 48, .28) 0%, rgba(74, 116, 48, 0) 78%);
   border-radius: 58% 42% 52% 48% / 52% 58% 42% 50%;
 }
 /* ---------- The tile grid: hidden by default ----------
@@ -951,14 +938,9 @@ footer {
   /* On phones the painted grass rarely lines up with the field,
      so open tiles keep their soil-patch look instead of
      relying on the background dirt. */
-  .tile.open {
-    background:
-      repeating-linear-gradient(102deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
-      radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
-      #c99a5b;
-    border-radius: 64% 36% 58% 42% / 46% 62% 38% 56%;
-    box-shadow: inset 0 -8px 12px rgba(122, 84, 38, .30), inset 0 5px 9px rgba(255, 232, 185, .22);
-  }
+  .tile.open { background: url(assets/scene/soil-1.png) center / 102% 102% no-repeat; }
+  .tile.open:nth-child(3n+2) { background-image: url(assets/scene/soil-2.png); }
+  .tile.open:nth-child(3n+3) { background-image: url(assets/scene/soil-3.png); }
   .field {
     flex: none;
     height: 100%;                   /* 100% of the space between header and toolbar */
