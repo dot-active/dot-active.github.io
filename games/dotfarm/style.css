@@ -189,34 +189,36 @@ main {
 /* Drop highlight while dragging a seed over the field */
 .tile.drop-ok  { outline: 4px solid #43a047; outline-offset: -4px; }
 .tile.drop-bad { outline: 4px solid #e53935; outline-offset: -4px; }
-/* Tile ground: no neat squares. Developed land is a soft,
-   irregular tilled-soil patch — a brown blob with faint
-   furrows, darker at its base like a mound — so it reads as
-   part of the painted ground, not a coloured tile. Each
-   patch gets a slightly different blob shape and tone, so
-   the field never looks stamped out. Undeveloped land is
-   just the painted grass showing through: no fill at all.
-   No outlines by default — the white outlines only appear
-   while placing or building. */
+/* Tile ground: no neat squares. Developed land is a solid
+   tilled-soil patch whose SILHOUETTE is the blob — a strongly
+   irregular border-radius, a different lump for every fifth
+   tile — with faint furrows and a darker base so it reads as
+   a mound of earth, part of the painted ground, not a
+   coloured tile. Undeveloped land is only a whisper of
+   darker grass: just enough that the field's trapezoid still
+   reads, but it stays grass. No outlines by default — the
+   white outlines only appear while placing or building. */
 .tile.open {
   background:
-    radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
-    repeating-linear-gradient(102deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
-    radial-gradient(ellipse 88% 72% at 50% 55%, #d9b078 0%, #c08d4e 62%, rgba(192, 141, 78, 0) 84%);
-  border-radius: 48% 52% 55% 45% / 58% 54% 46% 52%;
+    repeating-linear-gradient(102deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
+    radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
+    #c99a5b;
+  border-radius: 64% 36% 58% 42% / 46% 62% 38% 56%;
+  box-shadow: inset 0 -8px 12px rgba(122, 84, 38, .30), inset 0 5px 9px rgba(255, 232, 185, .22);
 }
-.tile.open:nth-child(5n+2) { border-radius: 55% 45% 48% 52% / 52% 60% 40% 56%; }
-.tile.open:nth-child(5n+3) { border-radius: 44% 56% 50% 50% / 60% 48% 52% 46%; background:
-    radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
-    repeating-linear-gradient(96deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
-    radial-gradient(ellipse 88% 72% at 50% 55%, #d2a468 0%, #b98344 62%, rgba(185, 131, 68, 0) 84%); }
-.tile.open:nth-child(5n+4) { border-radius: 52% 48% 44% 56% / 54% 58% 42% 50%; }
-.tile.open:nth-child(5n+5) { border-radius: 46% 54% 58% 42% / 56% 50% 54% 44%; background:
-    radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
-    repeating-linear-gradient(108deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
-    radial-gradient(ellipse 88% 72% at 50% 55%, #dfba82 0%, #c79558 62%, rgba(199, 149, 88, 0) 84%); }
+.tile.open:nth-child(5n+2) { border-radius: 38% 62% 44% 56% / 60% 40% 64% 38%; }
+.tile.open:nth-child(5n+3) { border-radius: 56% 44% 66% 34% / 40% 58% 42% 60%; background:
+    repeating-linear-gradient(96deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
+    radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
+    #c2924f; }
+.tile.open:nth-child(5n+4) { border-radius: 42% 58% 36% 64% / 58% 44% 60% 40%; }
+.tile.open:nth-child(5n+5) { border-radius: 60% 40% 52% 48% / 42% 56% 44% 58%; background:
+    repeating-linear-gradient(108deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
+    radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
+    #d2a468; }
 .tile.locked {
-  background: transparent;
+  background: radial-gradient(ellipse 72% 58% at 50% 56%, rgba(74, 116, 48, .16) 0%, rgba(74, 116, 48, 0) 78%);
+  border-radius: 58% 42% 52% 48% / 52% 58% 42% 50%;
 }
 /* ---------- The tile grid: hidden by default ----------
    The grid only appears while placing something (body.placing,
@@ -951,10 +953,11 @@ footer {
      relying on the background dirt. */
   .tile.open {
     background:
-      radial-gradient(ellipse 60% 46% at 50% 62%, rgba(122, 84, 38, .5) 0%, rgba(122, 84, 38, 0) 72%),
-      repeating-linear-gradient(102deg, rgba(120, 80, 35, .16) 0 3px, transparent 3px 10px),
-      radial-gradient(ellipse 88% 72% at 50% 55%, #d9b078 0%, #c08d4e 62%, rgba(192, 141, 78, 0) 84%);
-    border-radius: 48% 52% 55% 45% / 58% 54% 46% 52%;
+      repeating-linear-gradient(102deg, rgba(120, 80, 35, .13) 0 3px, transparent 3px 10px),
+      radial-gradient(ellipse 62% 48% at 50% 68%, rgba(122, 84, 38, .42) 0%, rgba(122, 84, 38, 0) 72%),
+      #c99a5b;
+    border-radius: 64% 36% 58% 42% / 46% 62% 38% 56%;
+    box-shadow: inset 0 -8px 12px rgba(122, 84, 38, .30), inset 0 5px 9px rgba(255, 232, 185, .22);
   }
   .field {
     flex: none;
