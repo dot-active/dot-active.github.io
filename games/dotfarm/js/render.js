@@ -141,10 +141,9 @@ function renderTile(i) {
   el.classList.toggle('grab', !!(tile.product || tile.output ||
     (tile.animal && isGrown(tile)) || (tile.crop && !tile.building && isRipe(tile))));
   // Scene sprites (assets/scene/) are drawn taller than the tile,
-  // rooted at the tile's bottom edge, and scaled by row so the front
-  // rows read bigger (depth). Flat icons stay centred as before.
-  const row = Math.floor(i / CONFIG.fieldColumns);
-  el.style.setProperty('--row-scale', (0.85 + row * 0.075).toFixed(3));
+  // rooted at the tile's bottom edge. Depth comes from the field's
+  // perspective tilt in CSS, so no per-row scaling is needed here.
+  // Flat icons stay centred as before.
   el.classList.toggle('scene', icon.includes('scene/'));
   // Only touch the DOM when something changed.
   const iconEl = el.children[0], timerEl = el.children[1];
