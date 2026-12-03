@@ -153,7 +153,7 @@ main {
      bigger — and the sprites stand on their tiles in depth.
      The thick pale border is the stone edge around the field;
      it tilts with the field, so it always frames it exactly. */
-  width: min(74vw, calc((100dvh - var(--header-h) - var(--footer-h)) * 1.7));
+  width: min(64vw, calc((100dvh - var(--header-h) - var(--footer-h)) * 1.7));
   aspect-ratio: var(--field-ratio);
   transform: rotateX(48deg);
   transform-origin: center bottom;
