@@ -104,6 +104,11 @@ function startIconDrag(e, sourceEl, icon, handlers) {
       if (lastY < r.top + edge) dy = -Math.ceil((r.top + edge - lastY) / 4);
       else if (lastY > r.bottom - edge) dy = Math.ceil((lastY - (r.bottom - edge)) / 4);
     }
+    // Only along directions the player can scroll themselves (on upright
+    // phones the scene goes on above the screen, but that is the sky: hidden).
+    const cs = getComputedStyle(main);
+    if (cs.overflowX === 'hidden') dx = 0;
+    if (cs.overflowY === 'hidden') dy = 0;
     if (dx || dy) {
       const bx = main.scrollLeft, by = main.scrollTop;
       main.scrollLeft += dx;

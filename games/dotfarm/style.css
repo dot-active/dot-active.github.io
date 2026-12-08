@@ -77,6 +77,18 @@
 
 * { box-sizing: border-box; }
 
+:root {
+  /* Where the field sits on the painted scene (assets/farm-bg.png,
+     1600 x 900): the flat meadow, as a share of the picture.
+     Its shape is 2:1, like the 10 x 5 field. Used on phones. */
+  --yard-x: 16.25%;
+  --yard-y: 43.3%;
+  --yard-w: 61.25%;
+  --yard-h: 54.4%;
+}
+/* Desktop: the world box does nothing; the scene is the page background. */
+.world { display: contents; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -963,29 +975,45 @@ footer {
   .coins { font-size: 22px; padding: 4px 12px; }
   .msg-btn { width: 40px; height: 40px; font-size: 20px; }
 
+  /* The scene and the field are one piece here: the painted scene is
+     drawn on the world box, the field is pinned onto its meadow, and
+     swiping moves both together. The world is sized so the field fills
+     the height between header and toolbar; the sky above the meadow is
+     pushed off the top of the screen. */
+  html, body { background: #7fb85c; }   /* no fixed sky behind everything */
   main {
-    justify-content: flex-start;
+    display: block;
+    position: relative;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior: contain;
-    touch-action: pan-x;            /* swipe sideways to see the rest of the field */
-    padding: 8px;
+    touch-action: pan-x;            /* swipe sideways to see the rest of the scene */
+    padding: 0;
+    perspective: none;
     scrollbar-width: thin;
   }
-  /* On phones the painted grass rarely lines up with the field,
-     so open tiles keep their soil-patch look instead of
-     relying on the background dirt. */
+  .world {
+    display: block;
+    position: relative;
+    height: calc(100% / 0.544);     /* field (54.4% of the scene) = full height */
+    aspect-ratio: 16 / 9;
+    background: url(assets/farm-bg.png) 0 0 / 100% 100% no-repeat;
+    transform: translateY(calc(-1 * var(--yard-y)));   /* sky off the top */
+  }
+  /* Open tiles keep their soil-patch look. */
   .tile.open { background: url(assets/scene/soil-1.png) center bottom / 108% auto no-repeat; }
   .tile.open:nth-child(3n+2) { background-image: url(assets/scene/soil-2.png); }
   .tile.open:nth-child(3n+3) { background-image: url(assets/scene/soil-3.png); }
   .field {
-    flex: none;
-    height: 100%;                   /* 100% of the space between header and toolbar */
-    width: auto;
+    position: absolute;
+    left: var(--yard-x);
+    top: var(--yard-y);
+    width: var(--yard-w);
+    height: var(--yard-h);
+    aspect-ratio: auto;
+    margin: 0;
     transform: none;                /* flat field on phones — no perspective tilt */
     --tilt: 0deg;                   /* so the sprites need no standing up either */
-    border-width: 8px;
-    margin: 0 auto;                 /* centred when it does fit (e.g. phone held sideways) */
   }
   .tile { touch-action: pan-x; }    /* a swipe on a tile scrolls the field... */
   .tile.grab { touch-action: none; }/* ...unless there is something on it to drag */
@@ -1013,22 +1041,39 @@ footer {
   .coins { font-size: 18px; padding: 2px 12px; }
   .msg-btn { width: 34px; height: 34px; font-size: 18px; }
 
+  html, body { background: #7fb85c; }
   main {
-    display: flex;
-    justify-content: flex-start;
-    align-items: flex-start;
+    display: block;
+    position: relative;
     overflow: auto;
     overscroll-behavior: contain;
-    touch-action: pan-x pan-y;      /* swipe any way to move around the field */
-    padding: 8px;
+    touch-action: pan-x pan-y;      /* swipe any way to move around the scene */
+    padding: 0;
+    perspective: none;
     scrollbar-width: thin;
   }
+  /* Same scene + field piece as on upright phones, but sized from the
+     tile size: the field is cols x --tile-size wide, the scene around it
+     1 / 0.6125 of that. The sky is cut off with a negative top margin. */
+  .world {
+    display: block;
+    position: relative;
+    --world-w: calc(var(--cols) * var(--tile-size) / 0.6125);
+    width: var(--world-w);
+    height: calc(var(--world-w) * 9 / 16);
+    transform: none;
+    margin-top: calc(var(--world-w) * 9 / 16 * -0.433);
+    background: url(assets/farm-bg.png) 0 0 / 100% 100% no-repeat;
+  }
   .field {
-    flex: none;
-    width: calc(var(--cols) * var(--tile-size));
-    height: auto;
+    position: absolute;
+    left: var(--yard-x);
+    top: var(--yard-y);
+    width: var(--yard-w);
+    height: var(--yard-h);
     transform: none;                /* flat field on short screens */
-    margin: auto;                   /* centred when it fits, scrolls from the start when it doesn't */
+    --tilt: 0deg;
+    margin: 0;
   }
   .tile { touch-action: pan-x pan-y; }
   .tile.grab { touch-action: none; }

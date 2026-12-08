@@ -132,6 +132,16 @@ function init() {
   saveGame();
   setInterval(tick, CONFIG.tickMs);
   setInterval(() => { gameNow(); saveGame(); }, CONFIG.saveEveryMs);
+  showFieldStart();
+  window.addEventListener('resize', showFieldStart);
+}
+
+// Phones: the scene is wider (and, sideways, taller) than the screen.
+// Start scrolled so the field's top-left corner is in view.
+function showFieldStart() {
+  const main = document.querySelector('main'), field = $('field');
+  if (main.scrollWidth > main.clientWidth) main.scrollLeft = field.offsetLeft - 8;
+  if (main.scrollHeight > main.clientHeight) main.scrollTop = 0;
 }
 
 init();

@@ -52,6 +52,7 @@ function renderField() {
   field.style.gridTemplateRows = `repeat(${CONFIG.fieldRows}, 1fr)`;
   field.style.setProperty('--field-ratio', `${CONFIG.fieldColumns} / ${CONFIG.fieldRows}`);
   field.style.setProperty('--cols', CONFIG.fieldColumns);
+  $('world').style.setProperty('--cols', CONFIG.fieldColumns);
   field.innerHTML = '';
   state.tiles.forEach((tile, i) => {
     const el = document.createElement('div');
