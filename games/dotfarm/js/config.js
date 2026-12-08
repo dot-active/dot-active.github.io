@@ -12,6 +12,7 @@ const ICONS = {
   eyes: 'assets/eyes.png', ninja: 'assets/ninja.png', star: 'assets/star.png',
   pencil: 'assets/pencil.png', party: 'assets/party.png', bolt: 'assets/bolt.png',
   crit: 'assets/crit.png', seedling: 'assets/seedling.png',
+  market: 'assets/market.png', tractor: 'assets/tractor.png',
 };
 /* =========================================================
    CONFIG — all game numbers live here. Change them freely!

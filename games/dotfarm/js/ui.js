@@ -137,10 +137,22 @@ function startIconDrag(e, sourceEl, icon, handlers) {
 }
 
 // Find the field tile under a screen point, or -1.
+// Sprites stand up out of the ground and can cover the tile behind them, so
+// this looks through them for the patch of ground under the point: things
+// dropped land on the tile the grid shows there. (Tapping a sprite still
+// picks the tile it stands on: see onFieldPointerDown.)
 function tileIndexAt(x, y) {
-  const el = document.elementFromPoint(x, y);
-  const tileEl = el && el.closest('#field .tile');
-  return tileEl ? Number(tileEl.dataset.index) : -1;
+  const field = $('field');
+  for (const el of document.elementsFromPoint(x, y)) {
+    const tileEl = el.closest('#field .tile');
+    if (tileEl) {
+      if (el === tileEl || el.classList.contains('tile-shadow')) return Number(tileEl.dataset.index);
+      continue;                         // a sprite / countdown standing on some tile: look behind it
+    }
+    if (el === field || el.contains(field)) return -1;   // reached the field itself: no tile here
+    return -1;                          // something on top (a window, a menu): not the field
+  }
+  return -1;
 }
 
 // Is a screen point over an open window? (e.g. isOverWindow('market-window', x, y))

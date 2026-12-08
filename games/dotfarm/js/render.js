@@ -56,7 +56,8 @@ function renderField() {
   state.tiles.forEach((tile, i) => {
     const el = document.createElement('div');
     el.dataset.index = i;
-    el.innerHTML = '<span class="tile-icon"></span><span class="tile-timer"></span>';
+    // icon, countdown, and a soft shadow on the ground under whatever stands here
+    el.innerHTML = '<span class="tile-icon"></span><span class="tile-timer"></span><span class="tile-shadow"></span>';
     field.appendChild(el);
     renderTile(i);
   });
@@ -145,6 +146,8 @@ function renderTile(i) {
   // perspective tilt in CSS, so no per-row scaling is needed here.
   // Flat icons stay centred as before.
   el.classList.toggle('scene', icon.includes('scene/'));
+  el.classList.toggle('has-icon', !!icon);
+  el.classList.toggle('crop', !!tile.crop && !tile.building);
   // Only touch the DOM when something changed.
   const iconEl = el.children[0], timerEl = el.children[1];
   if (iconEl.dataset.icon !== icon) { iconEl.dataset.icon = icon; setIcon(iconEl, icon); }

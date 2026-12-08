@@ -47,9 +47,12 @@
    first. The countdown moves to the top of the tile so it never
    covers the sprite's base. */
 .tile.scene .tile-icon { align-items: flex-end; }
-.tile.scene .tile-icon img { width: 96%; height: 135%; object-fit: contain; object-position: bottom center; }
-.tile.scene.baby .tile-icon img { width: 72%; height: 98%; }
-.tile[class*="bld-"].scene .tile-icon img { height: 150%; }
+.tile.scene .tile-icon img { width: 96%; height: 105%; object-fit: contain; object-position: bottom center; }
+.tile.scene.baby .tile-icon img { width: 70%; height: 72%; }
+.tile.scene.crop .tile-icon img { width: 90%; height: 78%; }   /* corn art is tall and narrow */
+.tile[class*="bld-"].scene .tile-icon img { width: 125%; height: 135%; }
+/* Sprites now stand upright (see .tile-icon below), so they are no longer
+   squashed by the tilt: these heights are about 2/3 of the old flat ones. */
 .tile.scene .tile-timer { bottom: auto; top: 2%; }
 .shop-item .icon, .market-row .icon, .tool-btn .icon,
 .tile-menu .menu-title .icon, .msg-icon, .sell-zone-icon { display: flex; align-items: center; justify-content: center; }
@@ -158,10 +161,40 @@ main {
      top of it as a separate board. */
   width: min(64vw, calc((100dvh - var(--header-h) - var(--footer-h)) * 1.7));
   aspect-ratio: var(--field-ratio);
-  transform: rotateX(48deg);
+  --tilt: 48deg;                /* how far the ground leans back */
+  transform: rotateX(var(--tilt));
   transform-origin: center bottom;
+  transform-style: preserve-3d;  /* tiles keep their 3D: sprites can stand up out of the ground */
   container-type: inline-size;   /* lets tiles size their emoji from the field width */
 }
+/* Standing sprites: the ground is tilted back by --tilt, so every sprite,
+   countdown and speech bubble is tilted forward by the same amount around
+   its bottom edge. It stands upright on its tile, facing the player, and
+   front rows hide what stands behind them. */
+.tile { transform-style: preserve-3d; }
+.tile-icon,
+.tile-timer {
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(-1 * var(--tilt)));
+}
+.tile-timer { transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))); }
+.tile-icon { position: relative; z-index: 1; }
+/* Contact shadow lying on the ground under the sprite's feet */
+.tile-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 70%;
+  height: 34%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(35, 20, 5, .6), rgba(35, 20, 5, .28) 55%, transparent);
+  pointer-events: none;
+  display: none;
+}
+.tile.has-icon .tile-shadow { display: block; }
+.tile.baby .tile-shadow { width: 48%; height: 26%; }
+.tile[class*="bld-"] .tile-shadow { width: 92%; height: 46%; bottom: 4%; }
 .tile {
   display: flex;
   align-items: center;
@@ -427,7 +460,7 @@ footer {
   background: rgba(236, 239, 241, .55);
   box-shadow: inset 0 0 0 3px rgba(183, 28, 28, .9), inset 0 -4px 0 rgba(183, 28, 28, .9);   /* red-trimmed shop */
 }
-.tile.bld-butcher.working .tile-icon { display: inline-block; animation: chop .6s ease-in-out infinite; }
+.tile.bld-butcher.working .tile-icon img { animation: chop .6s ease-in-out infinite; }
 @keyframes chop { 50% { transform: rotate(-25deg) translateY(-6%); } }
 .tile.bld-petHouse {
   background: rgba(255, 224, 178, .5);
@@ -437,14 +470,17 @@ footer {
 .tile.bld-petHouse.incubating {
   background: radial-gradient(circle, #fff3c4 30%, #ffcc80 100%);
 }
-.tile.bld-petHouse.incubating .tile-icon { display: inline-block; animation: egg-wobble 1.6s ease-in-out infinite; }
+.tile.bld-petHouse.incubating .tile-icon img { transform-origin: 50% 100%; animation: egg-wobble 1.6s ease-in-out infinite; }
 /* "I need food" speech bubble over a hungry pet */
 .tile.hungry::after {
   content: 'I need food';
   position: absolute;
   left: 50%;
-  bottom: 82%;
-  transform: translateX(-50%);
+  /* Stands up like the sprites, then rises above the pet's head
+     (about one tile tall; a tile is 100cqw / columns wide and as tall). */
+  bottom: 8%;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))) translateY(calc(-100cqw / var(--cols)));
   padding: 2px 7px;
   border: 2px solid #c62828;
   border-radius: 10px;
@@ -465,13 +501,14 @@ footer {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 74%;
+  bottom: 8%;
   width: 8px;
   height: 8px;
   background: #fff;
   border-right: 2px solid #c62828;
   border-bottom: 2px solid #c62828;
-  transform: translateX(-50%) rotate(45deg);
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))) translateY(calc(-100cqw / var(--cols) + 5px)) rotate(45deg);
   z-index: 6;
   pointer-events: none;
   animation: bubble-bob 1.2s ease-in-out infinite;
@@ -946,6 +983,7 @@ footer {
     height: 100%;                   /* 100% of the space between header and toolbar */
     width: auto;
     transform: none;                /* flat field on phones — no perspective tilt */
+    --tilt: 0deg;                   /* so the sprites need no standing up either */
     border-width: 8px;
     margin: 0 auto;                 /* centred when it does fit (e.g. phone held sideways) */
   }
