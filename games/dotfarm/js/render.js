@@ -48,8 +48,10 @@ function renderCoins() {
 
 function renderField() {
   const field = $('field');
-  field.style.gridTemplateColumns = `repeat(${CONFIG.fieldColumns}, 1fr)`;
-  field.style.gridTemplateRows = `repeat(${CONFIG.fieldRows}, 1fr)`;
+  // minmax(0, 1fr): every row and column keeps its share, however tall the
+  // sprite standing on a tile is (plain 1fr lets a row grow to fit it).
+  field.style.gridTemplateColumns = `repeat(${CONFIG.fieldColumns}, minmax(0, 1fr))`;
+  field.style.gridTemplateRows = `repeat(${CONFIG.fieldRows}, minmax(0, 1fr))`;
   field.style.setProperty('--field-ratio', `${CONFIG.fieldColumns} / ${CONFIG.fieldRows}`);
   field.style.setProperty('--cols', CONFIG.fieldColumns);
   $('world').style.setProperty('--cols', CONFIG.fieldColumns);

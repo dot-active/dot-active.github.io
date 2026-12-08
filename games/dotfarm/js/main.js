@@ -136,12 +136,13 @@ function init() {
   window.addEventListener('resize', showFieldStart);
 }
 
-// Phones: the scene is wider (and, sideways, taller) than the screen.
-// Start scrolled so the field's top-left corner is in view.
+// When the scene is wider than the window (phones), start with the
+// field centred on screen (or as much of it as fits).
 function showFieldStart() {
   const main = document.querySelector('main'), field = $('field');
-  if (main.scrollWidth > main.clientWidth) main.scrollLeft = field.offsetLeft - 8;
-  if (main.scrollHeight > main.clientHeight) main.scrollTop = 0;
+  if (main.scrollWidth > main.clientWidth) {
+    main.scrollLeft = field.offsetLeft + field.offsetWidth / 2 - main.clientWidth / 2;
+  }
 }
 
 init();
