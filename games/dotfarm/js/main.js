@@ -137,12 +137,16 @@ function init() {
 }
 
 // When the scene is wider than the window (phones), start with the
-// field centred on screen (or as much of it as fits).
+// land you own centred on screen (or as much of it as fits).
 function showFieldStart() {
-  const main = document.querySelector('main'), field = $('field');
-  if (main.scrollWidth > main.clientWidth) {
-    main.scrollLeft = field.offsetLeft + field.offsetWidth / 2 - main.clientWidth / 2;
-  }
+  const main = document.querySelector('main');
+  if (main.scrollWidth <= main.clientWidth) return;
+  const tiles = [...$('field').children].filter((el, i) => state.tiles[i].unlocked);
+  if (!tiles.length) return;
+  const rects = tiles.map(el => el.getBoundingClientRect());
+  const left = Math.min(...rects.map(r => r.left)), right = Math.max(...rects.map(r => r.right));
+  const mainLeft = main.getBoundingClientRect().left;
+  main.scrollLeft += (left + right) / 2 - mainLeft - main.clientWidth / 2;
 }
 
 init();

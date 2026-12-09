@@ -266,24 +266,20 @@ main::-webkit-scrollbar { display: none; }
 /* Drop highlight while dragging a seed over the field */
 .tile.drop-ok  { outline: 4px solid #43a047; outline-offset: -4px; }
 .tile.drop-bad { outline: 4px solid #e53935; outline-offset: -4px; }
-/* Tile ground: no neat squares. Developed land is a painted
-   soil mound (assets/scene/soil-1/2/3.png) — a genuinely
-   irregular, lumpy patch with furrows and clods, a different
-   mound on every third tile — so the field reads as tilled
-   earth, part of the painted ground, not a coloured tile.
-   Undeveloped land is a whisper of darker grass: just enough
-   that the field's trapezoid still reads, but it stays grass.
-   No outlines by default — the white outlines only appear
-   while placing or building. */
+/* Tile ground. Available (open) land: no soil picture — just a soft
+   patch of sunlit grass with a dashed white outline, like a plot marked
+   out on the meadow. Land not yet opened is plain meadow (no mark);
+   the whole grid shows while placing or building (below). */
 .tile.open {
-  background: url(assets/scene/soil-1.png) center bottom / 108% auto no-repeat;
+  background: radial-gradient(ellipse 62% 56% at 50% 52%, rgba(255, 249, 214, .42), rgba(255, 249, 214, .16) 62%, rgba(255, 249, 214, 0) 74%);
+  border: 2px dashed rgba(255, 255, 255, .8);
+  border-radius: 16%;
 }
-.tile.open:nth-child(3n+2) { background-image: url(assets/scene/soil-2.png); }
-.tile.open:nth-child(3n+3) { background-image: url(assets/scene/soil-3.png); }
-.tile.locked {
-  background: radial-gradient(ellipse 72% 58% at 50% 56%, rgba(74, 116, 48, .28) 0%, rgba(74, 116, 48, 0) 78%);
-  border-radius: 58% 42% 52% 48% / 52% 58% 42% 50%;
-}
+/* Something already stands here: the mark steps back. */
+.tile.open.has-icon { border-color: rgba(255, 255, 255, .35); }
+/* Buildings keep their own coloured frame instead. */
+.tile.open[class*="bld-"] { border-color: transparent; border-radius: 0; }
+.tile.locked { background: none; }
 /* ---------- The tile grid: hidden by default ----------
    The grid only appears while placing something (body.placing,
    set while any drag is in progress) or while the Build
