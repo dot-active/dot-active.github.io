@@ -82,13 +82,15 @@
      full-window "cover" background: as big as needed to fill the window,
      centred. The field is pinned onto the scene's green meadow, so on
      every screen the two stay together. --world-w/h: the scene's size. */
-  --world-w: max(100vw, calc(100dvh * 16 / 9));
-  --world-h: max(100dvh, calc(100vw * 9 / 16));
+  --zoom: 1;                    /* phones zoom in (see the phone sections) */
+  --world-w: calc(max(100vw, calc(100dvh * 16 / 9)) * var(--zoom));
+  --world-h: calc(max(100dvh, calc(100vw * 9 / 16)) * var(--zoom));
   /* Where the field's front edge sits on the scene (share of the scene):
      clear of the river on the left and the farmhouse on the right. */
   --yard-left: 25%;
   --yard-width: 48%;
   --yard-bottom: 19.5%;
+  --yard-front: 0.805;          /* the field's front edge, as a share of the scene's height (1 - yard-bottom) */
 }
 
 html, body {
@@ -217,7 +219,10 @@ main::-webkit-scrollbar { display: none; }
   transform: rotateX(calc(-1 * var(--tilt)));
 }
 .tile-timer { transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))); }
-.tile-icon { position: relative; z-index: 1; }
+.tile-icon { position: relative; z-index: 1; pointer-events: none; }
+/* Standing up, a tile's (often empty) icon box rises over the tile behind
+   it: only the picture itself may catch a tap, never the empty box. */
+.tile-icon img { pointer-events: auto; }
 /* Contact shadow lying on the ground under the sprite's feet */
 .tile-shadow {
   position: absolute;
@@ -997,7 +1002,13 @@ footer {
     --slot-cols: 2;
     --slot-w: 128px;
     --slot-h: 100px;
+    /* Zoom in: scene and field are enlarged together (they stay pinned),
+       so the field fills most of the height between header and toolbar. */
+    --zoom: 1.8;
   }
+  /* Zoomed in, the scene is placed so the field's front edge sits just
+     above the toolbar; the sky and hills above are off the top. */
+  .world { margin-top: calc(100dvh - var(--header-h) - var(--footer-h) - 14px - var(--yard-front) * var(--world-h)); }
   .title { font-size: 19px; }
   .coins { font-size: 22px; padding: 4px 12px; }
   .msg-btn { width: 40px; height: 40px; font-size: 20px; }
@@ -1022,7 +1033,9 @@ footer {
     --slot-cols: 4;                 /* windows have room for 4 per row here */
     --slot-w: 76px;
     --slot-h: 84px;
+    --zoom: 1.7;                    /* zoom in less: the screen is short */
   }
+  .world { margin-top: calc(100dvh - var(--header-h) - var(--footer-h) - 10px - var(--yard-front) * var(--world-h)); }
   .title { font-size: 17px; }
   .coins { font-size: 18px; padding: 2px 12px; }
   .msg-btn { width: 34px; height: 34px; font-size: 18px; }

@@ -645,10 +645,15 @@ function onTileMenuClick(e) {
 
 // Field press: a small move starts dragging (as before); a tap opens the menu.
 function onFieldPointerDown(e) {
-  const tileEl = e.target.closest('.tile');
-  if (!tileEl) return;
+  const hitEl = e.target.closest('.tile');
+  if (!hitEl) return;
   e.preventDefault();
-  const index = Number(tileEl.dataset.index);
+  // Sprites stand up and their picture boxes reach over the tile behind.
+  // If the ground under the finger holds something, that tile wins;
+  // only over empty ground does the sprite in front (a pig's head) count.
+  const ground = tileIndexAt(e.clientX, e.clientY);
+  const index = ground >= 0 && tileMenuSpec(ground) ? ground : Number(hitEl.dataset.index);
+  const tileEl = $('field').children[index];
   const x0 = e.clientX, y0 = e.clientY;
   tileEl.setPointerCapture(e.pointerId);
   const cleanup = () => {
