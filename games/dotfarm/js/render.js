@@ -301,7 +301,7 @@ function renderStorage() {
   const used = storageSlotsUsed();
   $('storage-hint').innerHTML = cap === 0
     ? `Build a ${iconHtml(CONFIG.buildings.warehouse.icon, 'Warehouse')} Warehouse to use Storage!`
-    : `${used} / ${cap} slots used · each Warehouse adds ${CONFIG.storage.slotsPerWarehouse}<br>Drag things out to sell or use them!`;
+    : `${used} / ${cap} slots used · each Warehouse adds ${CONFIG.storage.slotsPerWarehouse}<br>Drag things out to use them, or onto Market to sell!`;
 }
 
 // Pad a slot grid with empty slots so it always shows at least 4 x 5 = 20.
@@ -338,6 +338,7 @@ function renderToolbar() {
     btn.innerHTML = `<span class="icon">${iconHtml(t.icon, t.label)}</span><span>${t.label}</span>`;
     bar.appendChild(btn);
   });
+  if (typeof syncToolbar === 'function') syncToolbar();
 }
 
 function renderAll() {

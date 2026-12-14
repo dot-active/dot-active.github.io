@@ -3,11 +3,11 @@
    ========================================================= */
 function onToolClick(toolId) {
   if (!state.tools[toolId]) return;
-  if (toolId === 'shop') openWindow($('shop-window'), 'right');
-  if (toolId === 'market') openWindow($('market-window'), 'left');
-  if (toolId === 'build') openWindow($('build-window'), 'right', 330);
-  if (toolId === 'storage') openWindow($('storage-window'), 'left', 280);
-  if (toolId === 'pets') openWindow($('pets-window'), 'right', 120);
+  if (toolId === 'shop') toggleWindow($('shop-window'), 'right');
+  if (toolId === 'market') toggleWindow($('market-window'), 'left');
+  if (toolId === 'build') toggleWindow($('build-window'), 'right', 330);
+  if (toolId === 'storage') toggleWindow($('storage-window'), 'left', 280);
+  if (toolId === 'pets') toggleWindow($('pets-window'), 'right', 120);
 }
 
 function setupInput() {
@@ -86,7 +86,7 @@ function setupInput() {
   // "Watch fight" replays a recorded fight.
   const msgs = $('msg-window');
   makeWindowDraggable(msgs);
-  $('msg-btn').addEventListener('click', () => { openWindow(msgs, 'right', 70); markMessagesRead(); });
+  $('msg-btn').addEventListener('click', () => { if (toggleWindow(msgs, 'right', 70)) markMessagesRead(); });
   $('msg-close').addEventListener('click', () => closeWindow(msgs));
   $('msg-list').addEventListener('click', e => {
     const btn = e.target.closest('.watch-fight');

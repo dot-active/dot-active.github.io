@@ -20,10 +20,28 @@ function syncBuildGrid() {
   document.body.classList.toggle('building', $('build-window').classList.contains('open'));
 }
 
+// Phones (and phones held sideways): windows are bottom sheets, one at a time.
+const isPhone = () => matchMedia('(max-width: 700px), (max-height: 500px)').matches;
+
+// Which toolbar button belongs to which window (to light up the open one).
+const WINDOW_TOOLS = { 'shop-window': 'shop', 'build-window': 'build', 'market-window': 'market',
+                       'storage-window': 'storage', 'pets-window': 'pets' };
+function syncToolbar() {
+  document.querySelectorAll('#toolbar .tool-btn').forEach(btn => {
+    const id = Object.keys(WINDOW_TOOLS).find(k => WINDOW_TOOLS[k] === btn.dataset.tool);
+    btn.classList.toggle('active', !!id && $(id).classList.contains('open'));
+  });
+}
+
 // side: 'right' or 'left', y: top position — where the window first appears.
 function openWindow(win, side = 'right', y = 80) {
+  if (isPhone()) {
+    // A bottom sheet: only one open at a time.
+    document.querySelectorAll('.window.open').forEach(w => { if (w !== win) w.classList.remove('open'); });
+  }
   const firstTime = !win.style.left;
   win.classList.add('open');
+  syncToolbar();
   bringToFront(win);
   syncBuildGrid();
   if (firstTime) {
@@ -37,6 +55,14 @@ function openWindow(win, side = 'right', y = 80) {
 function closeWindow(win) {
   win.classList.remove('open');
   syncBuildGrid();
+  syncToolbar();
+}
+
+// Toolbar / header buttons: on phones a second tap closes the sheet again.
+function toggleWindow(win, side, y) {
+  if (isPhone() && win.classList.contains('open')) { closeWindow(win); return false; }
+  openWindow(win, side, y);
+  return true;
 }
 
 function makeWindowDraggable(win) {
@@ -44,6 +70,7 @@ function makeWindowDraggable(win) {
   const handle = win.querySelector('.window-title');
   handle.addEventListener('pointerdown', e => {
     if (e.target.closest('.window-close')) return;   // let the close button work
+    if (isPhone()) return;                           // bottom sheets stay put
     e.preventDefault();
     const offsetX = e.clientX - win.offsetLeft;
     const offsetY = e.clientY - win.offsetTop;
@@ -85,9 +112,13 @@ function startIconDrag(e, sourceEl, icon, handlers) {
   sourceEl.setPointerCapture(e.pointerId);
 
   let lastX = e.clientX, lastY = e.clientY;
+  const hoverButtons = (x, y) => document.querySelectorAll('#toolbar .tool-btn').forEach(btn =>
+    btn.classList.toggle('drop-hover', ['market', 'storage'].includes(btn.dataset.tool) &&
+      !btn.disabled && x != null && isOverToolButton(btn.dataset.tool, x, y)));
   const onMove = ev => {
     lastX = ev.clientX; lastY = ev.clientY;
     moveGhost(ev.clientX, ev.clientY);
+    hoverButtons(ev.clientX, ev.clientY);
     if (handlers.over) handlers.over(ev.clientX, ev.clientY);
   };
   // Holding the item near an edge of the field area scrolls the field
@@ -120,6 +151,7 @@ function startIconDrag(e, sourceEl, icon, handlers) {
   requestAnimationFrame(autoScroll);
   const finish = (ev, cancelled) => {
     scrolling = false;
+    hoverButtons(null, null);
     document.body.classList.remove('placing');   // hide the tile grid again
     sourceEl.removeEventListener('pointermove', onMove);
     sourceEl.removeEventListener('pointerup', onUp);
@@ -165,8 +197,14 @@ function isOverWindow(id, x, y) {
   const el = document.elementFromPoint(x, y);
   return !!(el && el.closest(`#${id}.open`));
 }
-const isOverMarket  = (x, y) => isOverWindow('market-window', x, y);
-const isOverStorage = (x, y) => isOverWindow('storage-window', x, y);
+// The Market and Storage buttons in the toolbar also take drops (so on a
+// phone nothing has to be opened to sell or store something).
+function isOverToolButton(tool, x, y) {
+  const el = document.elementFromPoint(x, y);
+  return !!(el && el.closest(`#toolbar .tool-btn[data-tool="${tool}"]:not(:disabled)`));
+}
+const isOverMarket  = (x, y) => isOverWindow('market-window', x, y) || isOverToolButton('market', x, y);
+const isOverStorage = (x, y) => isOverWindow('storage-window', x, y) || isOverToolButton('storage', x, y);
 
 function clearDropHighlight() {
   document.querySelectorAll('.tile.drop-ok, .tile.drop-bad')
@@ -431,13 +469,16 @@ function startStorageDrag(row, e) {
 // Mouse: drag starts at once (the wheel / scrollbar scrolls).
 // Touch, when the grid has more than 20 slots: a mostly-vertical swipe scrolls
 // the grid; any other move starts the drag.
+// Phones: the grid scrolls sideways (2 rows), so a sideways swipe scrolls
+// and a move up/down pulls the item out.
 function onSlotPointerDown(grid, item, e, startDrag) {
-  if (e.pointerType === 'mouse' || grid.scrollHeight <= grid.clientHeight) {
+  const sideways = grid.scrollWidth > grid.clientWidth;
+  if (e.pointerType === 'mouse' || (!sideways && grid.scrollHeight <= grid.clientHeight)) {
     startDrag(item, e);
     return;
   }
   e.preventDefault();
-  const x0 = e.clientX, y0 = e.clientY, scroll0 = grid.scrollTop;
+  const x0 = e.clientX, y0 = e.clientY, sx0 = grid.scrollLeft, sy0 = grid.scrollTop;
   let mode = null;   // null (undecided) | 'scroll'
   item.setPointerCapture(e.pointerId);
   const cleanup = () => {
@@ -445,11 +486,13 @@ function onSlotPointerDown(grid, item, e, startDrag) {
     item.removeEventListener('pointerup', cleanup);
     item.removeEventListener('pointercancel', cleanup);
   };
+  const scrollBy = (dx, dy) => { if (sideways) grid.scrollLeft = sx0 - dx; else grid.scrollTop = sy0 - dy; };
   const onMove = ev => {
     const dx = ev.clientX - x0, dy = ev.clientY - y0;
-    if (mode === 'scroll') { grid.scrollTop = scroll0 - dy; return; }
+    if (mode === 'scroll') { scrollBy(dx, dy); return; }
     if (Math.hypot(dx, dy) < 8) return;
-    if (Math.abs(dy) > Math.abs(dx) * 1.5) { mode = 'scroll'; grid.scrollTop = scroll0 - dy; return; }
+    const along = sideways ? Math.abs(dx) > Math.abs(dy) * 1.2 : Math.abs(dy) > Math.abs(dx) * 1.5;
+    if (along) { mode = 'scroll'; scrollBy(dx, dy); return; }
     cleanup();
     startDrag(item, ev);
   };

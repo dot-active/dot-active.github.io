@@ -1054,3 +1054,79 @@ footer {
   .shop-item .name,
   .shop-item .price { font-size: 12px; }
 }
+
+/* =========================================================
+   PHONES (upright or sideways) — windows become bottom sheets:
+   docked above the toolbar, full width, only as tall as needed,
+   one at a time. The field stays in view above them.
+   ========================================================= */
+@media (max-width: 700px), (max-height: 500px) {
+  .window {
+    left: 0 !important;             /* (desktop windows are placed by JS) */
+    right: 0;
+    top: auto !important;
+    bottom: var(--footer-h);
+    width: 100% !important;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, .3);
+    animation: sheet-up .18s ease-out;
+    transition: transform .18s ease-out, opacity .18s;
+  }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
+  .window-title { padding: 5px 8px 5px 14px; font-size: 16px; cursor: default; }
+  .window-close { width: 30px; height: 30px; font-size: 15px; }
+  .window-body { padding: 8px 10px 10px; gap: 6px; }
+
+  /* While anything is being dragged the sheet slides away, so the whole
+     field is free to drop on; Market / Storage take drops on their buttons. */
+  body.placing .window.open { transform: translateY(calc(100% + var(--footer-h))); opacity: 0; pointer-events: none; }
+
+  /* Shop / Build / Storage: two rows of items you swipe sideways;
+     drag an item up to take it out. */
+  .slot-grid {
+    grid-auto-flow: column;
+    grid-template-columns: none !important;
+    grid-template-rows: repeat(2, 82px);
+    grid-auto-columns: 80px;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: pan-x;
+    padding-bottom: 6px;
+  }
+  .shop-item .icon img { width: 34px; height: 34px; }
+  .shop-item .name, .shop-item .price { font-size: 11px; }
+  #shop-items .slot-empty, #build-items .slot-empty { display: none; }   /* no padding slots */
+  #shop-window .shop-hint, #build-window .shop-hint { display: none; }
+  #storage-hint { font-size: 11px; }
+
+  /* Market: compact sell box and price list */
+  .sell-zone { padding: 6px 10px; gap: 8px; border-width: 2px; }
+  .sell-zone-icon img, .sell-zone-icon .ic { width: 28px; height: 28px; }
+  .sell-zone-main { font-size: 14px; }
+  .sell-zone-sub { font-size: 12px; }
+  #market-items { max-height: 30dvh; overflow-y: auto; gap: 6px; touch-action: pan-y; }
+  .market-row { padding: 5px 10px; }
+  .market-row .icon img { width: 28px; height: 28px; }
+  .market-row .name { font-size: 14px; }
+  .market-row .price { font-size: 15px; }
+  .market-timer { font-size: 12px; }
+
+  /* Pets and Messages are for reading: a taller sheet */
+  .pets-list, .msg-list { max-height: 56dvh; }
+
+  /* Toolbar: the open sheet's button is lit; Market / Storage light up
+     green when something dragged over them can be dropped there. */
+  .tool-btn.active { background: #ffe082; box-shadow: 0 2px 0 #c8a24a, inset 0 0 0 3px #fff3c4; transform: translateY(2px); }
+  .tool-btn.drop-hover { background: #c8e6c9; box-shadow: 0 0 0 4px #43a047; transform: scale(1.08); }
+}
+/* Phones held sideways are short: one row of items, and no sheet may
+   cover more than about half of the screen (the rest scrolls). */
+@media (max-height: 500px) {
+  .slot-grid { grid-template-rows: 78px; }
+  .window-title { padding: 3px 8px 3px 14px; font-size: 15px; }
+  .window-close { width: 26px; height: 26px; }
+  .window-body { max-height: 58dvh; overflow-y: auto; padding: 6px 10px 8px; }
+  #storage-hint, .market-head, .market-timer { display: none; }
+  #market-items { max-height: none; }
+}
