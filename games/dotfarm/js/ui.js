@@ -20,7 +20,7 @@ function syncBuildGrid() {
   document.body.classList.toggle('building', $('build-window').classList.contains('open'));
 }
 
-// Phones (and phones held sideways): windows are bottom sheets, one at a time.
+// Phones (and phones held sideways): small windows, one at a time.
 const isPhone = () => matchMedia('(max-width: 700px), (max-height: 500px)').matches;
 
 // Which toolbar button belongs to which window (to light up the open one).
@@ -44,7 +44,11 @@ function openWindow(win, side = 'right', y = 80) {
   syncToolbar();
   bringToFront(win);
   syncBuildGrid();
-  if (firstTime) {
+  if (firstTime && isPhone()) {
+    // Phones: first time, centred just above the toolbar (drag it anywhere).
+    const footer = document.querySelector('footer').getBoundingClientRect().top;
+    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2, footer - win.offsetHeight - 6);
+  } else if (firstTime) {
     const x = side === 'left' ? 16 : window.innerWidth - win.offsetWidth - 16;
     placeWindow(win, x, y);
   } else {
@@ -70,7 +74,6 @@ function makeWindowDraggable(win) {
   const handle = win.querySelector('.window-title');
   handle.addEventListener('pointerdown', e => {
     if (e.target.closest('.window-close')) return;   // let the close button work
-    if (isPhone()) return;                           // bottom sheets stay put
     e.preventDefault();
     const offsetX = e.clientX - win.offsetLeft;
     const offsetY = e.clientY - win.offsetTop;
