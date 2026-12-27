@@ -15,19 +15,14 @@ function bringToFront(win) {
   win.style.zIndex = ++topZ;
 }
 
-// The tile grid shows while the Build window is open.
-function syncBuildGrid() {
-  document.body.classList.toggle('building', $('build-window').classList.contains('open'));
-}
-
 // Phones (and phones held sideways): small windows, one at a time.
 const isPhone = () => matchMedia('(max-width: 700px), (max-height: 500px)').matches;
 
-// Which toolbar button belongs to which window (to light up the open one).
-const WINDOW_TOOLS = { 'shop-window': 'shop', 'build-window': 'build', 'market-window': 'market',
+// Which seed-bar button belongs to which window (to light up the open one).
+const WINDOW_TOOLS = { 'market-window': 'market',
                        'storage-window': 'storage', 'pets-window': 'pets' };
-function syncToolbar() {
-  document.querySelectorAll('#toolbar .tool-btn').forEach(btn => {
+function syncToolButtons() {
+  document.querySelectorAll('#topbar .tool-btn').forEach(btn => {
     const id = Object.keys(WINDOW_TOOLS).find(k => WINDOW_TOOLS[k] === btn.dataset.tool);
     btn.classList.toggle('active', !!id && $(id).classList.contains('open'));
   });
@@ -41,13 +36,12 @@ function openWindow(win, side = 'right', y = 80) {
   }
   const firstTime = !win.style.left;
   win.classList.add('open');
-  syncToolbar();
+  syncToolButtons();
   bringToFront(win);
-  syncBuildGrid();
   if (firstTime && isPhone()) {
-    // Phones: first time, centred just above the toolbar (drag it anywhere).
-    const footer = document.querySelector('footer').getBoundingClientRect().top;
-    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2, footer - win.offsetHeight - 6);
+    // Phones: first time, centred on the lawn (drag it anywhere).
+    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2,
+                     Math.max(8, (window.innerHeight - win.offsetHeight) / 2));
   } else if (firstTime) {
     const x = side === 'left' ? 16 : window.innerWidth - win.offsetWidth - 16;
     placeWindow(win, x, y);
@@ -58,11 +52,10 @@ function openWindow(win, side = 'right', y = 80) {
 
 function closeWindow(win) {
   win.classList.remove('open');
-  syncBuildGrid();
-  syncToolbar();
+  syncToolButtons();
 }
 
-// Toolbar / header buttons: on phones a second tap closes the sheet again.
+// Seed-bar buttons: on phones a second tap closes the window again.
 function toggleWindow(win, side, y) {
   if (isPhone() && win.classList.contains('open')) { closeWindow(win); return false; }
   openWindow(win, side, y);
@@ -100,7 +93,7 @@ function makeWindowDraggable(win) {
 // handlers: { over(x, y), end(), drop(x, y) -> true if the drop worked }
 function startIconDrag(e, sourceEl, icon, handlers) {
   e.preventDefault();
-  document.body.classList.add('placing');   // show the tile grid while placing
+  document.body.classList.add('placing');   // windows fade away on phones while placing
   const r = sourceEl.getBoundingClientRect();
   const homeX = r.left + r.width / 2;    // where to snap back to
   const homeY = r.top + r.height / 2;
@@ -114,48 +107,17 @@ function startIconDrag(e, sourceEl, icon, handlers) {
 
   sourceEl.setPointerCapture(e.pointerId);
 
-  let lastX = e.clientX, lastY = e.clientY;
-  const hoverButtons = (x, y) => document.querySelectorAll('#toolbar .tool-btn').forEach(btn =>
+  const hoverButtons = (x, y) => document.querySelectorAll('#topbar .tool-btn').forEach(btn =>
     btn.classList.toggle('drop-hover', ['market', 'storage'].includes(btn.dataset.tool) &&
       !btn.disabled && x != null && isOverToolButton(btn.dataset.tool, x, y)));
   const onMove = ev => {
-    lastX = ev.clientX; lastY = ev.clientY;
     moveGhost(ev.clientX, ev.clientY);
     hoverButtons(ev.clientX, ev.clientY);
     if (handlers.over) handlers.over(ev.clientX, ev.clientY);
   };
-  // Holding the item near an edge of the field area scrolls the field
-  // (on phones it is bigger than the screen).
-  let scrolling = true;
-  const autoScroll = () => {
-    if (!scrolling) return;
-    const main = document.querySelector('main');
-    const r = main.getBoundingClientRect(), edge = 48;
-    let dx = 0, dy = 0;
-    if (lastY > r.top && lastY < r.bottom && lastX > r.left && lastX < r.right) {
-      if (lastX < r.left + edge) dx = -Math.ceil((r.left + edge - lastX) / 4);
-      else if (lastX > r.right - edge) dx = Math.ceil((lastX - (r.right - edge)) / 4);
-      if (lastY < r.top + edge) dy = -Math.ceil((r.top + edge - lastY) / 4);
-      else if (lastY > r.bottom - edge) dy = Math.ceil((lastY - (r.bottom - edge)) / 4);
-    }
-    // Only along directions the player can scroll themselves (on upright
-    // phones the scene goes on above the screen, but that is the sky: hidden).
-    const cs = getComputedStyle(main);
-    if (cs.overflowX === 'hidden') dx = 0;
-    if (cs.overflowY === 'hidden') dy = 0;
-    if (dx || dy) {
-      const bx = main.scrollLeft, by = main.scrollTop;
-      main.scrollLeft += dx;
-      main.scrollTop += dy;
-      if ((main.scrollLeft !== bx || main.scrollTop !== by) && handlers.over) handlers.over(lastX, lastY);
-    }
-    requestAnimationFrame(autoScroll);
-  };
-  requestAnimationFrame(autoScroll);
   const finish = (ev, cancelled) => {
-    scrolling = false;
     hoverButtons(null, null);
-    document.body.classList.remove('placing');   // hide the tile grid again
+    document.body.classList.remove('placing');
     sourceEl.removeEventListener('pointermove', onMove);
     sourceEl.removeEventListener('pointerup', onUp);
     sourceEl.removeEventListener('pointercancel', onCancel);
@@ -200,11 +162,11 @@ function isOverWindow(id, x, y) {
   const el = document.elementFromPoint(x, y);
   return !!(el && el.closest(`#${id}.open`));
 }
-// The Market and Storage buttons in the toolbar also take drops (so on a
+// The Market and Storage buttons in the seed bar also take drops (so on a
 // phone nothing has to be opened to sell or store something).
 function isOverToolButton(tool, x, y) {
   const el = document.elementFromPoint(x, y);
-  return !!(el && el.closest(`#toolbar .tool-btn[data-tool="${tool}"]:not(:disabled)`));
+  return !!(el && el.closest(`#topbar .tool-btn[data-tool="${tool}"]:not(:disabled)`));
 }
 const isOverMarket  = (x, y) => isOverWindow('market-window', x, y) || isOverToolButton('market', x, y);
 const isOverStorage = (x, y) => isOverWindow('storage-window', x, y) || isOverToolButton('storage', x, y);
@@ -214,7 +176,7 @@ function clearDropHighlight() {
     .forEach(el => el.classList.remove('drop-ok', 'drop-bad'));
 }
 
-/* ---------- Seed: Shop → field ---------- */
+/* ---------- Seed packet: bar → lawn ---------- */
 function startSeedDrag(item, e) {
   const cropId = item.dataset.crop;
   startIconDrag(e, item, CONFIG.crops[cropId].icon, {
@@ -231,7 +193,7 @@ function startSeedDrag(item, e) {
   });
 }
 
-/* ---------- Shop item used on one tile (Fertilizer, New Land) ---------- */
+/* ---------- Packet used on one tile (Fertilizer, New Land, animals) ---------- */
 // canUse(index) -> may it be dropped there?  use(index) -> true if it worked.
 function startTileItemDrag(item, e, icon, canUse, use) {
   startIconDrag(e, item, icon, {
@@ -248,7 +210,7 @@ function startTileItemDrag(item, e, icon, canUse, use) {
   });
 }
 
-/* ---------- Building: Build window → empty tile(s) ---------- */
+/* ---------- Building packet: bar → empty tile(s) ---------- */
 function startBuildDrag(item, e) {
   const type = item.dataset.building;
   startIconDrag(e, item, CONFIG.buildings[type].icon, {
@@ -389,7 +351,7 @@ function startOutputDrag(tileEl, e) {
   });
 }
 
-/* ---------- Goods bought in the Shop (Wool, Meat) ---------- */
+/* ---------- Goods bought from the bar (Wool, Meat) ---------- */
 // Pay for one, if there are enough coins.
 function payForShopGoods(id) {
   const price = CONFIG.shopGoods[id];

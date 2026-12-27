@@ -1,70 +1,52 @@
 /* =========================================================
-   STYLES — Painterly Farm: a painted 2.5D farm scene
-   (assets/farm-bg.png, in the style of the reference image:
-   blue sky, mountains, river, windmill, farmhouse, lush
-   grass). The field is NOT a grid of squares: developed
-   land shows as soft, irregular tilled-soil patches that sit
-   straight on the painted grass, and undeveloped land is
-   just the grass itself — crops, animals and buildings
-   blend into the scene. The tile grid (white outlines)
-   only appears while placing (body.placing) or while the
-   Build window is open (body.building).
+   STYLES — Plants-vs-Zombies-style interface: a seed bar
+   across the top (coins, seed packets, tool buttons) and
+   the lawn filling everything below it. No scenery, no
+   wasted space: the 10 x 5 field IS the screen, drawn as
+   a checkerboard lawn. Open land is bright mowed grass;
+   land not yet opened is darker, unmowed, with a faint
+   lock. On upright phones the lawn turns sideways
+   (5 columns x 10 rows, see layoutField in render.js) so
+   the tiles stay big and the whole field fits.
    Palette: wood #6B4423 / #7A4A21, outline #43301A,
-   parchment #FFF3D6. Every picture is a PNG in assets/
-   (see assets/src/make_icons.py); .ic sizes those images —
-   no emoji anywhere in the UI.
+   parchment #FFF3D6. Every picture is a PNG in assets/;
+   .ic sizes those images — no emoji anywhere in the UI.
    ========================================================= */
 :root {
-  --header-h: 64px;
-  --footer-h: 88px;
-  --bg: #93c96e;          /* grass around the field */
-  --bar: #6b4423;         /* header / footer wood colour */
-  --bar-text: #fff6e3;
+  --bar-h: 96px;              /* seed bar height */
   --wood: linear-gradient(180deg, #8a5a2b 0%, #6b4423 55%, #5d3a1e 100%);
-  --tile-open: #ddaf74;   /* available soil: light brown */
-  --tile-open-edge: #b9854d;
-  --tile-locked: #b7c2a6; /* locked: pale sage */
-  --tile-locked-edge: #9aa88a;
+  --bar-text: #fff6e3;
+  --lawn-a: #93d34e;          /* open land, light checker */
+  --lawn-b: #82c53e;          /* open land, dark checker */
+  --wild-a: #5f8f3e;          /* locked land, light checker */
+  --wild-b: #548233;          /* locked land, dark checker */
 }
 /* --- PNG icons (replaces all emoji) --- */
 .ic { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -0.25em; }
 .ic-inline { width: 1.1em; height: 1.1em; }
-.title { display: flex; align-items: center; gap: 8px; }
-.title-logo { width: 30px; height: 30px; }
-.coins .ic { width: 28px; height: 28px; vertical-align: middle; }
-.msg-btn { display: flex; align-items: center; justify-content: center; }
-.msg-btn .ic { width: 24px; height: 24px; }
 .win-title { display: flex; align-items: center; gap: 8px; }
 .win-title .ic { width: 24px; height: 24px; }
 .tile-icon { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .tile-icon img { width: 80%; height: 80%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
 .tile.baby .tile-icon img { width: 58%; height: 58%; }
 /* Scene sprites (assets/scene/) stand on the tile instead of
-   floating in its centre: they are taller than the tile, rooted
-   at its bottom edge. Depth comes from the field's own
-   perspective tilt (see .field), so no per-row scaling here.
-   The overflow goes upwards, over the tile above, which paints
-   first. The countdown moves to the top of the tile so it never
-   covers the sprite's base. */
+   floating in its centre: taller than the tile, rooted at its
+   bottom edge, overflowing upwards over the tile behind. */
 .tile.scene .tile-icon { align-items: flex-end; }
-.tile.scene .tile-icon img { width: 96%; height: 105%; object-fit: contain; object-position: bottom center; }
-.tile.scene.baby .tile-icon img { width: 70%; height: 72%; }
-.tile.scene.crop .tile-icon img { width: 90%; height: 150%; }  /* ripe corn art is tall and narrow (472 x 1067) */
-.tile[class*="bld-"].scene .tile-icon img { width: 125%; height: 135%; }
-/* Sprites now stand upright (see .tile-icon below), so they are no longer
-   squashed by the tilt: these heights are about 2/3 of the old flat ones. */
+.tile.scene .tile-icon img { width: 92%; height: 108%; object-fit: contain; object-position: bottom center; }
+.tile.scene.baby .tile-icon img { width: 66%; height: 70%; }
+.tile.scene.crop .tile-icon img { width: 84%; height: 140%; }  /* ripe corn art is tall and narrow (472 x 1067) */
+.tile[class*="bld-"].scene .tile-icon img { width: 118%; height: 118%; }
 .tile.scene .tile-timer { bottom: auto; top: 2%; }
-.shop-item .icon, .market-row .icon, .tool-btn .icon,
+.packet .icon, .market-row .icon, .tool-btn .icon,
 .tile-menu .menu-title .icon, .msg-icon, .sell-zone-icon { display: flex; align-items: center; justify-content: center; }
-.shop-item .icon img { width: 38px; height: 38px; }
 .market-row .icon img { width: 36px; height: 36px; }
-.tool-btn .icon img { width: 34px; height: 34px; }
 .tile-menu .menu-title .icon img { width: 26px; height: 26px; }
 .tile-menu button .ic { width: 22px; height: 22px; }
 .msg-icon img { width: 30px; height: 30px; }
 .sell-zone-icon img { width: 42px; height: 42px; }
 .drag-ghost { font-size: 0; }
-.drag-ghost img { width: 56px; height: 56px; }
+.drag-ghost img { width: 64px; height: 64px; }
 .pet-base img { width: 42px; height: 42px; }
 .pet-acc img { width: 26px; height: 26px; }
 .fighter .pet-base img { width: 52px; height: 52px; }
@@ -72,32 +54,16 @@
 .stat-name .ic, .combat-chip .ic { width: 16px; height: 16px; }
 .toast { display: flex; align-items: center; gap: 6px; }
 .toast .ic { width: 20px; height: 20px; }
-.market-row .price .ic, .shop-item .price .ic { width: 15px; height: 15px; }
+.market-row .price .ic, .packet .price .ic { width: 14px; height: 14px; }
 .fight-title .ic, .hatch-title .ic, .market-timer .ic { width: 22px; height: 22px; }
 
 * { box-sizing: border-box; }
-
-:root {
-  /* The painted scene (assets/farm-bg.png, 16:9) is shown exactly as a
-     full-window "cover" background: as big as needed to fill the window,
-     centred. The field is pinned onto the scene's green meadow, so on
-     every screen the two stay together. --world-w/h: the scene's size. */
-  --zoom: 1;                    /* phones zoom in (see the phone sections) */
-  --world-w: calc(max(100vw, calc(100dvh * 16 / 9)) * var(--zoom));
-  --world-h: calc(max(100dvh, calc(100vw * 9 / 16)) * var(--zoom));
-  /* Where the field's front edge sits on the scene (share of the scene):
-     clear of the river on the left and the farmhouse on the right. */
-  --yard-left: 25%;
-  --yard-width: 48%;
-  --yard-bottom: 19.5%;
-  --yard-front: 0.805;          /* the field's front edge, as a share of the scene's height (1 - yard-bottom) */
-}
 
 html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #7fb85c;   /* the painted scene is drawn by .world */
+  background: var(--wild-b);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   user-select: none;
   -webkit-user-select: none;
@@ -110,233 +76,356 @@ html, body {
   height: 100dvh;
 }
 
-/* ---------- Header ---------- */
-header {
-  height: var(--header-h);
+/* =========================================================
+   SEED BAR — coins, packets, tool buttons
+   ========================================================= */
+#topbar {
+  height: var(--bar-h);
   flex: none;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px 10px;
   background: repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 96px), var(--wood);
   color: var(--bar-text);
   border-bottom: 3px solid #4a2e12;
   box-shadow: 0 3px 0 rgba(0,0,0,.2);
+  z-index: 5;
 }
-.title { font-size: 22px; font-weight: 800; white-space: nowrap; }
-@media (max-width: 360px) { .title { font-size: 16px; } .coins { font-size: 18px !important; gap: 4px; } }
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+  align-self: center;
+}
+.title-logo { width: 30px; height: 30px; }
+@media (max-width: 1100px) { .title { display: none; } }
 .coins {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 26px;
+  gap: 6px;
+  align-self: center;
+  font-size: 24px;
   font-weight: 800;
-  background: rgba(0,0,0,.25);
-  padding: 6px 16px;
-  border-radius: 999px;
+  color: #4a2e12;
+  background: linear-gradient(180deg, #fff8e1 0%, #f4d9a6 100%);
+  padding: 8px 14px;
+  border: 2px solid #b88a52;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #8a5a2b;
+  white-space: nowrap;
 }
+.coins .ic { width: 28px; height: 28px; vertical-align: middle; }
 .debug-badge {
   display: none;
+  align-self: center;
   font-size: 14px;
   font-weight: 800;
   background: #ff5252;
   color: #fff;
   padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 .debug-on .debug-badge { display: inline-block; }
 
-/* ---------- Field ---------- */
-/* The field sits on the painted dirt yard: it starts about
-   a third of the way down main (where the yard starts in
-   the background) and is ~40% of the viewport wide, so it
-   fits inside the yard even where the yard narrows towards
-   the top. Tiles are coloured by state: developed land is
-   yellow dirt, undeveloped land is grass green. */
+/* The packet row scrolls sideways when it does not fit;
+   drag a packet down onto the lawn to use it. */
+#packets {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;      /* room for the packet shadows */
+}
+#packets::-webkit-scrollbar { display: none; }
+.packet {
+  position: relative;
+  flex: none;
+  width: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  background: linear-gradient(180deg, #fdf3d8 0%, #f3d9a4 100%);
+  border: 2px solid #b88a52;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #8a5a2b;
+  cursor: grab;
+  touch-action: none;        /* we decide scroll vs drag (onSlotPointerDown) */
+  text-align: center;
+}
+.packet:active { cursor: grabbing; }
+.packet .icon img { width: 38px; height: 38px; object-fit: contain; }
+.packet .name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 800;
+  color: #4a2e12;
+  line-height: 1.15;
+}
+.packet .price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #7a5230;
+  line-height: 1.15;
+}
+/* Not enough coins: greyed out, price in red (like PvZ seeds). */
+.packet.cant { filter: grayscale(.75); opacity: .6; }
+.packet.cant .price { color: #c62828; }
+.packet .count {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #5b3a1e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 17px;
+}
+.packet-divider {
+  flex: none;
+  width: 3px;
+  margin: 6px 2px;
+  border-radius: 2px;
+  background: rgba(0,0,0,.3);
+}
+
+/* Tool buttons on the right of the bar (Market / Storage / Pets / Mail).
+   Market and Storage also take drops: drag goods onto them. */
+#tools { display: flex; gap: 6px; }
+.tool-btn {
+  position: relative;
+  flex: none;
+  width: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 2px solid #b88a52;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffe9b8 0%, #f4d9a6 100%);
+  color: #4a2e12;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #8a5a2b;
+}
+.tool-btn .icon img { width: 30px; height: 30px; object-fit: contain; }
+.tool-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8a5a2b; }
+.tool-btn:disabled {
+  background: #9e9e9e;
+  border-color: #757575;
+  color: #616161;
+  box-shadow: 0 3px 0 #757575;
+  cursor: not-allowed;
+}
+.tool-btn:disabled .icon { filter: grayscale(1); opacity: .5; }
+.tool-btn.active { background: #ffe082; box-shadow: 0 1px 0 #c8a24a, inset 0 0 0 3px #fff3c4; transform: translateY(2px); }
+.tool-btn.drop-hover { background: #c8e6c9; box-shadow: 0 0 0 4px #43a047; transform: scale(1.08); }
+.msg-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e53935;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 20px;
+  box-shadow: 0 0 0 2px #6b4423;
+}
+.msg-badge:empty { display: none; }
+
+/* =========================================================
+   THE LAWN — the field fills everything under the seed bar
+   ========================================================= */
 main {
   flex: 1;
   min-height: 0;
   position: relative;
-  /* The scene is often wider than the window (phones): swipe sideways
-     to move scene and field together. Never up/down: that is fixed. */
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
 }
-main::-webkit-scrollbar { display: none; }
-/* The scene + field piece. It starts at the very top of the window
-   (behind the header) and fills it like the old full-window background. */
-.world {
-  position: relative;
-  width: var(--world-w);
-  height: var(--world-h);
-  /* When the scene is taller than the window (very wide windows, phones
-     held sideways) the extra is cut from the sky, never from the meadow. */
-  margin-top: calc(-1 * var(--header-h) - (var(--world-h) - 100dvh));
-  perspective: calc(var(--world-h) * 1.15);   /* the field tilts away (see .field) */
-}
-/* The picture itself, on its own flat layer under the field (painting it
-   on .world directly upsets the browser's 3D drawing order). */
-.world::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url(assets/farm-bg.png) center / 100% 100% no-repeat;
-  z-index: 0;
-}
-.world > .field { z-index: 1; }
 .field {
   position: absolute;
-  left: var(--yard-left);
-  bottom: var(--yard-bottom);
+  inset: 0;
   display: grid;
-  gap: 3px;
-  padding: 0;
-  background: transparent;
-  /* Perspective field, like the mockup: the top edge tilts away
-     so the field reads as a trapezoid — top narrower, front rows
-     bigger — and the sprites stand on their tiles in depth.
-     No frame, no border: the field is only its soil patches,
-     so it melts into the painted grass instead of sitting on
-     top of it as a separate board. */
-  width: var(--yard-width);
-  aspect-ratio: var(--field-ratio);
-  --tilt: 48deg;                /* how far the ground leans back */
-  transform: rotateX(var(--tilt));
-  transform-origin: center bottom;
-  transform-style: preserve-3d;  /* tiles keep their 3D: sprites can stand up out of the ground */
-  container-type: inline-size;   /* lets tiles size their emoji from the field width */
+  gap: 0;
+  container-type: inline-size;   /* tiles size their labels from the field width */
 }
-/* Standing sprites: the ground is tilted back by --tilt, so every sprite,
-   countdown and speech bubble is tilted forward by the same amount around
-   its bottom edge. It stands upright on its tile, facing the player, and
-   front rows hide what stands behind them. */
-.tile { transform-style: preserve-3d; }
-.tile-icon,
-.tile-timer {
-  transform-origin: 50% 100%;
-  transform: rotateX(calc(-1 * var(--tilt)));
-}
-.tile-timer { transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))); }
-.tile-icon { position: relative; z-index: 1; pointer-events: none; }
-/* Standing up, a tile's (often empty) icon box rises over the tile behind
-   it: only the picture itself may catch a tap, never the empty box. */
-.tile-icon img { pointer-events: auto; }
-/* Contact shadow lying on the ground under the sprite's feet */
-.tile-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 8%;
-  width: 70%;
-  height: 34%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(35, 20, 5, .6), rgba(35, 20, 5, .28) 55%, transparent);
-  pointer-events: none;
-  display: none;
-}
-.tile.has-icon .tile-shadow { display: block; }
-.tile.baby .tile-shadow { width: 48%; height: 26%; }
-.tile[class*="bld-"] .tile-shadow { width: 92%; height: 46%; bottom: 4%; }
 .tile {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(55cqw / var(--cols));
+  font-size: calc(55cqw / var(--cols, 10));
   line-height: 1;
   position: relative;
+  background: var(--lawn-a);
 }
-/* Countdown label on a growing crop */
+.tile.alt { background: var(--lawn-b); }
+/* Land not yet opened: darker, unmowed, a faint lock in the middle. */
+.tile.locked { background: var(--wild-a); }
+.tile.locked.alt { background: var(--wild-b); }
+.tile.locked::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+  background: url(assets/lock.png) center / contain no-repeat;
+  opacity: .22;
+  pointer-events: none;
+}
+.tile-icon { position: relative; z-index: 1; pointer-events: none; }
+/* A sprite overflows over the tile behind it: only the picture
+   itself may catch a tap, never the empty box. */
+.tile-icon img { pointer-events: auto; }
+/* Contact shadow on the grass under the sprite's feet */
+.tile-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 70%;
+  height: 30%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(35, 20, 5, .45), rgba(35, 20, 5, .2) 55%, transparent);
+  pointer-events: none;
+  display: none;
+}
+.tile.has-icon .tile-shadow { display: block; }
+.tile.baby .tile-shadow { width: 48%; height: 22%; }
+.tile[class*="bld-"] .tile-shadow { width: 92%; height: 40%; bottom: 3%; }
+/* Countdown label on a growing crop / animal */
 .tile-timer {
   position: absolute;
   left: 50%;
   bottom: 6%;
   transform: translateX(-50%);
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: rgba(0,0,0,.6);
   color: #fff;
-  font-size: calc(15cqw / var(--cols));
+  font-size: clamp(10px, calc(15cqw / var(--cols, 10)), 17px);
   font-weight: 800;
   white-space: nowrap;
   pointer-events: none;
+  z-index: 2;
 }
 .tile-timer:empty { display: none; }
-/* Drop highlight while dragging a seed over the field */
-.tile.drop-ok  { outline: 4px solid #43a047; outline-offset: -4px; }
-.tile.drop-bad { outline: 4px solid #e53935; outline-offset: -4px; }
-/* Tile ground. Available (open) land: no soil picture — just a soft
-   patch of sunlit grass with a dashed white outline, like a plot marked
-   out on the meadow. Land not yet opened is plain meadow (no mark);
-   the whole grid shows while placing or building (below). */
-.tile.open {
-  background: radial-gradient(ellipse 62% 56% at 50% 52%, rgba(255, 249, 214, .42), rgba(255, 249, 214, .16) 62%, rgba(255, 249, 214, 0) 74%);
-  border: 2px dashed rgba(255, 255, 255, .8);
-  border-radius: 16%;
-}
-/* Something already stands here: the mark steps back. */
-.tile.open.has-icon { border-color: rgba(255, 255, 255, .35); }
-/* Buildings keep their own coloured frame instead. */
-.tile.open[class*="bld-"] { border-color: transparent; border-radius: 0; }
-.tile.locked { background: none; }
-/* ---------- The tile grid: hidden by default ----------
-   The grid only appears while placing something (body.placing,
-   set while any drag is in progress) or while the Build
-   window is open (body.building). */
-body.placing .tile.open,
-body.building .tile.open {
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9);
-}
-body.placing .tile.locked,
-body.building .tile.locked {
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55);
-}
+/* Drop highlight while dragging something over the lawn */
+.tile.drop-ok  { box-shadow: inset 0 0 0 4px #43a047; filter: brightness(1.12); }
+.tile.drop-bad { box-shadow: inset 0 0 0 4px #e53935; }
+.tile.selected { box-shadow: inset 0 0 0 4px #ffd54f; }
 
-/* ---------- Footer ---------- */
-footer {
-  height: var(--footer-h);
-  flex: none;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  background: repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 96px), var(--wood);
-  border-top: 3px solid #4a2e12;
-  box-shadow: 0 -3px 0 rgba(0,0,0,.2);
-  padding: 0 8px;
+/* ---------- Buildings on the lawn ---------- */
+.tile.bld-pigpen {                               /* Animal Pen: dirt + wooden fence */
+  background: #d9b078;
+  box-shadow: inset 0 0 0 3px rgba(160, 82, 45, .95), inset 0 -5px 0 rgba(160, 82, 45, .95);
 }
-.tool-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: min(76px, calc((100vw - 16px) / 5 - 6px));   /* 5 buttons fit on a phone */
-  padding: 6px 0;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffe9b8 0%, #f4d9a6 100%);
-  color: #4a2e12;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 0 #b88a52;
+.tile.pen-empty .tile-icon { opacity: .3; }     /* "an animal can go here" */
+.tile.baby .tile-icon { font-size: 65%; }        /* baby animals are drawn smaller */
+.tile.bld-warehouse {
+  background: #cfa06e;
+  box-shadow: inset 0 0 0 3px rgba(109, 76, 65, .95), inset 0 -5px 0 rgba(109, 76, 65, .95);
 }
-.tool-btn .icon { font-size: 32px; line-height: 1.1; }
-.tool-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #b88a52; }
-.tool-btn:disabled {
-  background: #9e9e9e;
-  color: #616161;
-  box-shadow: 0 4px 0 #757575;
-  cursor: not-allowed;
+.tile.bld-butcher {
+  background: #f3e2e2;
+  box-shadow: inset 0 0 0 3px rgba(183, 28, 28, .95), inset 0 -5px 0 rgba(183, 28, 28, .95);
 }
-.tool-btn:disabled .icon { filter: grayscale(1); opacity: .5; }
+.tile.bld-butcher.working .tile-icon img { animation: chop .6s ease-in-out infinite; }
+@keyframes chop { 50% { transform: rotate(-25deg) translateY(-6%); } }
+.tile.bld-petHouse {
+  background: #ffe0b2;
+  box-shadow: inset 0 0 0 3px rgba(239, 108, 0, .95), inset 0 -5px 0 rgba(239, 108, 0, .95);
+}
+/* Wool is keeping the egg warm: a cosy glow and a little wobble */
+.tile.bld-petHouse.incubating {
+  background: radial-gradient(circle, #fff3c4 30%, #ffcc80 100%);
+}
+.tile.bld-petHouse.incubating .tile-icon img { transform-origin: 50% 100%; animation: egg-wobble 1.6s ease-in-out infinite; }
+@keyframes egg-wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-12deg); } 85% { transform: rotate(12deg); } }
+/* "I need food" speech bubble over a hungry pet */
+.tile.hungry::after {
+  content: 'I need food';
+  position: absolute;
+  left: 50%;
+  bottom: 94%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border: 2px solid #c62828;
+  border-radius: 10px;
+  background: #fff;
+  color: #c62828;
+  font-size: clamp(10px, calc(13cqw / var(--cols, 10)), 14px);
+  font-weight: 800;
+  width: max-content;
+  max-width: 190%;          /* wraps onto 2 lines on small (phone) tiles */
+  text-align: center;
+  line-height: 1.15;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 2px 0 rgba(0,0,0,.2);
+  animation: bubble-bob 1.2s ease-in-out infinite;
+}
+.tile.hungry::before {                 /* the bubble's little tail */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(94% - 5px);
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border-right: 2px solid #c62828;
+  border-bottom: 2px solid #c62828;
+  transform: translateX(-50%) rotate(45deg);
+  z-index: 6;
+  pointer-events: none;
+  animation: bubble-bob 1.2s ease-in-out infinite;
+}
+@keyframes bubble-bob { 50% { margin-bottom: 3px; } }
+/* Hungry 10+ hours: it threatens to leave */
+.tile.hungry.runaway::after {
+  content: "I'm running away!";
+  background: #c62828;
+  color: #fff;
+  animation: bubble-shake .5s ease-in-out infinite;
+}
+.tile.hungry.runaway::before {
+  background: #c62828;
+  animation: none;
+}
+@keyframes bubble-shake { 25% { margin-left: -2px; } 75% { margin-left: 2px; } }
 
 /* ---------- Toast message ---------- */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--footer-h) + 16px);
+  bottom: 18px;
   transform: translateX(-50%);
   background: rgba(0,0,0,.75);
   color: #fff;
@@ -348,10 +437,12 @@ footer {
   transition: opacity .2s;
   pointer-events: none;
   z-index: 1000001;
+  max-width: calc(100vw - 24px);
+  text-align: center;
 }
 .toast.show { opacity: 1; }
 
-/* ---------- Draggable windows (Shop, ...) ---------- */
+/* ---------- Draggable windows (Market, Storage, Pets, Messages) ---------- */
 .window {
   position: fixed;
   z-index: 10;
@@ -396,7 +487,7 @@ footer {
   gap: 10px;
 }
 
-/* ---------- Slot grid (Shop, Build, Storage): 4 x 5 slots, scrolls past 20 ---------- */
+/* ---------- Slot grid (Storage): 4 x 5 slots, scrolls past 20 ---------- */
 :root {
   --slot-cols: 4;
   --slot-rows: 5;
@@ -455,7 +546,8 @@ footer {
   font-size: 20px;
   opacity: .6;
 }
-.shop-item .icon  { font-size: 34px; line-height: 1; }
+.shop-item .icon  { font-size: 34px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.shop-item .icon img { width: 38px; height: 38px; object-fit: contain; }
 .shop-item .name,
 .shop-item .price {
   max-width: 100%;
@@ -482,114 +574,6 @@ footer {
   font-weight: 800;
   line-height: 18px;
 }
-
-/* ---------- Buildings on the field ----------
-   Translucent tints so the painted dirt still shows through;
-   the fence/border is what marks a building's tiles. */
-.tile.bld-pigpen {                               /* Animal Pen */
-  background: rgba(197, 225, 165, .35);                            /* grass */
-  box-shadow: inset 0 0 0 3px rgba(160, 82, 45, .9), inset 0 -4px 0 rgba(160, 82, 45, .9);   /* wooden fence */
-}
-.tile.pen-empty .tile-icon { opacity: .3; }     /* "an animal can go here" */
-.tile.baby .tile-icon { font-size: 65%; }        /* baby animals are drawn smaller */
-.tile.bld-warehouse {
-  background: rgba(196, 154, 108, .45);
-  box-shadow: inset 0 0 0 3px rgba(109, 76, 65, .9), inset 0 -4px 0 rgba(109, 76, 65, .9);
-}
-.tile.bld-butcher {
-  background: rgba(236, 239, 241, .55);
-  box-shadow: inset 0 0 0 3px rgba(183, 28, 28, .9), inset 0 -4px 0 rgba(183, 28, 28, .9);   /* red-trimmed shop */
-}
-.tile.bld-butcher.working .tile-icon img { animation: chop .6s ease-in-out infinite; }
-@keyframes chop { 50% { transform: rotate(-25deg) translateY(-6%); } }
-.tile.bld-petHouse {
-  background: rgba(255, 224, 178, .5);
-  box-shadow: inset 0 0 0 3px rgba(239, 108, 0, .9), inset 0 -4px 0 rgba(239, 108, 0, .9);
-}
-/* Wool is keeping the egg warm: a cosy glow and a little wobble */
-.tile.bld-petHouse.incubating {
-  background: radial-gradient(circle, #fff3c4 30%, #ffcc80 100%);
-}
-.tile.bld-petHouse.incubating .tile-icon img { transform-origin: 50% 100%; animation: egg-wobble 1.6s ease-in-out infinite; }
-/* "I need food" speech bubble over a hungry pet */
-.tile.hungry::after {
-  content: 'I need food';
-  position: absolute;
-  left: 50%;
-  /* Stands up like the sprites, then rises above the pet's head
-     (about one tile tall; a tile is 100cqw / columns wide and as tall). */
-  bottom: 8%;
-  transform-origin: 50% 100%;
-  transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))) translateY(calc(-100cqw / var(--cols)));
-  padding: 2px 7px;
-  border: 2px solid #c62828;
-  border-radius: 10px;
-  background: #fff;
-  color: #c62828;
-  font-size: clamp(10px, calc(13cqw / var(--cols)), 14px);
-  font-weight: 800;
-  width: max-content;
-  max-width: 190%;          /* wraps onto 2 lines on small (phone) tiles */
-  text-align: center;
-  line-height: 1.15;
-  z-index: 5;
-  pointer-events: none;
-  box-shadow: 0 2px 0 rgba(0,0,0,.2);
-  animation: bubble-bob 1.2s ease-in-out infinite;
-}
-.tile.hungry::before {                 /* the bubble's little tail */
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 8%;
-  width: 8px;
-  height: 8px;
-  background: #fff;
-  border-right: 2px solid #c62828;
-  border-bottom: 2px solid #c62828;
-  transform-origin: 50% 100%;
-  transform: translateX(-50%) rotateX(calc(-1 * var(--tilt))) translateY(calc(-100cqw / var(--cols) + 5px)) rotate(45deg);
-  z-index: 6;
-  pointer-events: none;
-  animation: bubble-bob 1.2s ease-in-out infinite;
-}
-@keyframes bubble-bob { 50% { margin-bottom: 3px; } }
-/* Hungry 10+ hours: it threatens to leave */
-.tile.hungry.runaway::after {
-  content: "I'm running away!";
-  background: #c62828;
-  color: #fff;
-  animation: bubble-shake .5s ease-in-out infinite;
-}
-.tile.hungry.runaway::before {
-  background: #c62828;
-  animation: none;
-}
-@keyframes bubble-shake { 25% { margin-left: -2px; } 75% { margin-left: 2px; } }
-/* Battle numbers under the stats */
-.pet-combat {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 8px;
-}
-.chip-title { margin-top: 8px; font-size: 11px; font-weight: 800; color: #7a5230; text-transform: uppercase; letter-spacing: .04em; }
-.chip-title + .pet-combat { margin-top: 3px; }
-.combat-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 3px 2px;
-  background: #fff8e7;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px #d2b48c;
-  line-height: 1.2;
-}
-.combat-chip b    { font-size: 13px; font-weight: 800; white-space: nowrap; }
-.combat-chip span { font-size: 10px; font-weight: 700; color: #7a5230; }
-.pet-status { margin-top: 6px; font-size: 12px; font-weight: 700; color: #7a5230; }
-.pet-status.hungry { color: #c62828; }
-@keyframes egg-wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-12deg); } 85% { transform: rotate(12deg); } }
 
 /* ---------- Market ---------- */
 .window.drop-target { outline: 5px solid #43a047; }
@@ -669,7 +653,6 @@ footer {
 .market-timer { font-size: 13px; color: #7a5230; text-align: center; }
 
 /* ---------- Tile menu (Collect / Sell / Remove) ---------- */
-.tile.selected { outline: 4px solid #ffd54f; outline-offset: -4px; }
 .tile-menu {
   position: fixed;
   z-index: 999999;
@@ -763,7 +746,7 @@ footer {
   cursor: pointer;
 }
 
-/* Pet picture: species emoji with its accessory drawn on top */
+/* Pet picture: species icon with its accessory drawn on top */
 .pet-art {
   position: relative;
   flex: none;
@@ -794,6 +777,30 @@ footer {
 }
 .stat-bar span { display: block; height: 100%; background: #43a047; border-radius: 999px; }
 .stat-val { width: 24px; text-align: right; font-weight: 800; }
+
+/* Battle numbers under the stats */
+.pet-combat {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.chip-title { margin-top: 8px; font-size: 11px; font-weight: 800; color: #7a5230; text-transform: uppercase; letter-spacing: .04em; }
+.chip-title + .pet-combat { margin-top: 3px; }
+.combat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 2px;
+  background: #fff8e7;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #d2b48c;
+  line-height: 1.2;
+}
+.combat-chip b    { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.combat-chip span { font-size: 10px; font-weight: 700; color: #7a5230; }
+.pet-status { margin-top: 6px; font-size: 12px; font-weight: 700; color: #7a5230; }
+.pet-status.hungry { color: #c62828; }
 
 /* "It hatched!" card */
 .hatch-overlay {
@@ -834,34 +841,6 @@ footer {
 }
 @keyframes hatch-pop { from { transform: scale(.4); opacity: 0; } }
 @keyframes hatch-wobble { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
-
-/* ---------- Header: Messages button ---------- */
-.header-right { display: flex; align-items: center; gap: 10px; }
-.msg-btn {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0,0,0,.25);
-  font-size: 22px;
-  cursor: pointer;
-}
-.msg-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #e53935;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 20px;
-  box-shadow: 0 0 0 2px var(--bar);
-}
-.msg-badge:empty { display: none; }
 
 /* ---------- Messages window ---------- */
 .window.msg-window { width: min(320px, calc(100vw - 16px)); }
@@ -988,77 +967,55 @@ footer {
 .fight-btn.close { background: #8d6e63; box-shadow: 0 4px 0 #5d4037; }
 
 /* =========================================================
-   PHONES — the scene (with its field) is wider than the screen:
-   swipe sideways; windows show 2 items per row.
+   PHONES — thinner seed bar; the lawn turns sideways on
+   upright phones (layoutField), so nothing scrolls.
    ========================================================= */
 @media (max-width: 700px) {
   :root {
-    --header-h: 56px;
-    --footer-h: 80px;
+    --bar-h: 84px;
     --slot-cols: 2;
     --slot-w: 128px;
     --slot-h: 100px;
-    /* Zoom in: scene and field are enlarged together (they stay pinned),
-       so the field fills most of the height between header and toolbar. */
-    --zoom: 1.8;
   }
-  /* Zoomed in, the scene is placed so the field's front edge sits just
-     above the toolbar; the sky and hills above are off the top. */
-  .world { margin-top: calc(100dvh - var(--header-h) - var(--footer-h) - 14px - var(--yard-front) * var(--world-h)); }
-  .title { font-size: 19px; }
-  .coins { font-size: 22px; padding: 4px 12px; }
-  .msg-btn { width: 40px; height: 40px; font-size: 20px; }
-
-  main { touch-action: pan-x; }     /* swipe sideways to move around the scene */
-  .tile { touch-action: pan-x; }    /* a swipe on a tile scrolls the field... */
-  .tile.grab { touch-action: none; }/* ...unless there is something on it to drag */
-
-  /* Shop / Build / Storage: 2 bigger items per row */
+  #topbar { gap: 6px; padding: 5px 6px; }
+  .coins { font-size: 19px; padding: 6px 10px; }
+  .coins .ic { width: 22px; height: 22px; }
+  .packet { width: 57px; }
+  .packet .icon img { width: 32px; height: 32px; }
+  .packet .name { font-size: 9px; }
+  .packet .price { font-size: 12px; }
+  .tool-btn { width: 48px; font-size: 10px; }
+  .tool-btn .icon img { width: 25px; height: 25px; }
   .shop-item .icon  { font-size: 42px; }
   .shop-item .name,
   .shop-item .price { font-size: 13px; }
 }
 
-/* =========================================================
-   PHONES HELD SIDEWAYS (short screens) — thinner bars.
-   ========================================================= */
+/* Phones held sideways (short screens): thinnest bar. */
 @media (max-height: 500px) {
   :root {
-    --header-h: 44px;
-    --footer-h: 56px;
-    --slot-cols: 4;                 /* windows have room for 4 per row here */
+    --bar-h: 68px;
+    --slot-cols: 4;
     --slot-w: 76px;
     --slot-h: 84px;
-    --zoom: 1.7;                    /* zoom in less: the screen is short */
   }
-  .world { margin-top: calc(100dvh - var(--header-h) - var(--footer-h) - 10px - var(--yard-front) * var(--world-h)); }
-  .title { font-size: 17px; }
-  .coins { font-size: 18px; padding: 2px 12px; }
-  .msg-btn { width: 34px; height: 34px; font-size: 18px; }
-
-  main { touch-action: pan-x; }
-  .tile { touch-action: pan-x; }
-  .tile.grab { touch-action: none; }
-
-  /* Toolbar: icon and label side by side, so it can be thinner */
-  .tool-btn {
-    flex-direction: row;
-    justify-content: center;
-    gap: 6px;
-    width: auto;
-    min-width: 0;
-    padding: 6px 12px;
-  }
-  .tool-btn .icon { font-size: 24px; }
+  .coins { font-size: 18px; padding: 4px 10px; }
+  .coins .ic { width: 20px; height: 20px; }
+  .packet { width: 54px; padding: 2px; }
+  .packet .icon img { width: 27px; height: 27px; }
+  .packet .name { font-size: 9px; }
+  .packet .price { font-size: 12px; }
+  .tool-btn { width: 50px; font-size: 10px; }
+  .tool-btn .icon img { width: 23px; height: 23px; }
   .shop-item .icon  { font-size: 34px; }
   .shop-item .name,
   .shop-item .price { font-size: 12px; }
 }
 
 /* =========================================================
-   PHONES (upright or sideways) — small windows: they open centred
-   just above the toolbar, can be dragged anywhere by the title bar,
-   one at a time. The field stays in view around them.
+   PHONES (upright or sideways) — small windows: they open
+   centred, can be dragged anywhere by the title bar, one
+   at a time. The lawn stays in view around them.
    ========================================================= */
 @media (max-width: 700px), (max-height: 500px) {
   .window {
@@ -1075,10 +1032,10 @@ footer {
   .window-body { padding: 6px 8px 8px; gap: 5px; }
 
   /* While anything is being dragged the window fades away, so the whole
-     field is free to drop on; Market / Storage take drops on their buttons. */
+     lawn is free to drop on; Market / Storage take drops on their buttons. */
   body.placing .window.open { transform: scale(.9); opacity: 0; pointer-events: none; }
 
-  /* Shop / Build / Storage: two rows of small items you swipe sideways;
+  /* Storage: two rows of small items you swipe sideways;
      drag an item up or down to take it out. */
   .slot-grid {
     grid-auto-flow: column;
@@ -1096,8 +1053,6 @@ footer {
   .shop-item .icon img { width: 28px; height: 28px; }
   .shop-item .name, .shop-item .price { font-size: 10px; }
   .shop-item .count { font-size: 10px; line-height: 15px; min-width: 18px; padding: 0 4px; top: 2px; right: 2px; }
-  #shop-items .slot-empty, #build-items .slot-empty { display: none; }   /* no padding slots */
-  #shop-window .shop-hint, #build-window .shop-hint { display: none; }
   #storage-hint { font-size: 10px; }
 
   /* Market: compact sell box and price list */
@@ -1123,14 +1078,9 @@ footer {
   .combat-chip b { font-size: 11px; }
   .msg-title { font-size: 13px; }
   .msg { font-size: 12px; }
-
-  /* Toolbar: the open sheet's button is lit; Market / Storage light up
-     green when something dragged over them can be dropped there. */
-  .tool-btn.active { background: #ffe082; box-shadow: 0 2px 0 #c8a24a, inset 0 0 0 3px #fff3c4; transform: translateY(2px); }
-  .tool-btn.drop-hover { background: #c8e6c9; box-shadow: 0 0 0 4px #43a047; transform: scale(1.08); }
 }
-/* Phones held sideways are short: one row of items, and no sheet may
-   cover more than about half of the screen (the rest scrolls). */
+/* Phones held sideways are short: one row of storage items, and no
+   window may cover more than about half of the screen. */
 @media (max-height: 500px) {
   .slot-grid { grid-template-rows: 66px; }
   .window-title { padding: 2px 6px 2px 12px; font-size: 14px; }
