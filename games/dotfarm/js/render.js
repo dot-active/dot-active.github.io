@@ -333,14 +333,12 @@ function makeSlot(icon, name, price, data) {
 function renderToolbar() {
   const bar = $('toolbar');
   bar.innerHTML = '';
-  // Shop and Build have no window any more: their items are cards in the top bar.
-  CONFIG.tools.filter(t => t.id !== 'shop' && t.id !== 'build').forEach(t => {
+  CONFIG.tools.forEach(t => {
     const btn = document.createElement('button');
     btn.className = 'tool-btn';
     btn.dataset.tool = t.id;
-    btn.title = t.label;
     btn.disabled = !state.tools[t.id];
-    btn.innerHTML = `<span class="icon">${iconHtml(t.icon, t.label)}</span><span class="label">${t.label}</span>`;
+    btn.innerHTML = `<span class="icon">${iconHtml(t.icon, t.label)}</span><span>${t.label}</span>`;
     bar.appendChild(btn);
   });
   if (typeof syncToolbar === 'function') syncToolbar();

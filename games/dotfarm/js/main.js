@@ -3,26 +3,22 @@
    ========================================================= */
 function onToolClick(toolId) {
   if (!state.tools[toolId]) return;
+  if (toolId === 'shop') toggleWindow($('shop-window'), 'right');
   if (toolId === 'market') toggleWindow($('market-window'), 'left');
+  if (toolId === 'build') toggleWindow($('build-window'), 'right', 330);
   if (toolId === 'storage') toggleWindow($('storage-window'), 'left', 280);
   if (toolId === 'pets') toggleWindow($('pets-window'), 'right', 120);
 }
 
 function setupInput() {
-  // Top bar: item cards (shop items, then buildings) dragged onto the lawn.
-  // The card row scrolls sideways (swipe; on a computer the mouse wheel too).
-  const packets = $('packets');
+  // Shop window: drag by title, close button, drag seeds out of it.
+  const shop = $('shop-window');
+  makeWindowDraggable(shop);
+  $('shop-close').addEventListener('click', () => closeWindow(shop));
   $('shop-items').addEventListener('pointerdown', e => {
     const item = e.target.closest('.shop-item');
-    if (item) onSlotPointerDown(packets, item, e, startShopDrag);
+    if (item) onSlotPointerDown($('shop-items'), item, e, startShopDrag);
   });
-  $('build-items').addEventListener('pointerdown', e => {
-    const item = e.target.closest('.shop-item');
-    if (item) onSlotPointerDown(packets, item, e, startBuildDrag);
-  });
-  packets.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { packets.scrollLeft += e.deltaY; e.preventDefault(); }
-  }, { passive: false });
   function startShopDrag(item, e) {
     if (item.dataset.crop) startSeedDrag(item, e);
     else if (item.dataset.animal) {
@@ -44,6 +40,15 @@ function setupInput() {
   const market = $('market-window');
   makeWindowDraggable(market);
   $('market-close').addEventListener('click', () => closeWindow(market));
+
+  // Build window: drag by title, close button, drag buildings out of it.
+  const build = $('build-window');
+  makeWindowDraggable(build);
+  $('build-close').addEventListener('click', () => closeWindow(build));
+  $('build-items').addEventListener('pointerdown', e => {
+    const item = e.target.closest('.shop-item');
+    if (item) onSlotPointerDown($('build-items'), item, e, startBuildDrag);
+  });
 
   // Storage window: drag by title, close button, drag goods out to the Market.
   const storage = $('storage-window');
@@ -92,7 +97,7 @@ function setupInput() {
 
   window.addEventListener('resize', () => {
     closeTileMenu();
-    [market, storage, pets, msgs].forEach(win => {
+    [shop, market, build, storage, pets, msgs].forEach(win => {
       if (win.classList.contains('open')) placeWindow(win, win.offsetLeft, win.offsetTop);
     });
   });

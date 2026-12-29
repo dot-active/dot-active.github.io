@@ -9,31 +9,36 @@
 </head>
 <body>
 <div id="app">
-  <!-- One thin bar: coins, item cards to drag onto the lawn (shop items,
-       then buildings), and small buttons for the windows. -->
-  <header class="topbar">
-    <div class="coins"><img class="ic" src="assets/coin.png" alt="coins"> <span id="coin-count">0</span></div>
+  <header>
+    <div class="title"><img class="ic title-logo" src="assets/seedling.png" alt=""> Dot Farm</div>
     <span class="debug-badge"><img class="ic ic-inline" src="assets/bolt.png" alt=""> x60</span>
-    <div class="packets" id="packets">
-      <div class="packet-row" id="shop-items"></div>
-      <div class="packet-row" id="build-items"></div>
-    </div>
-    <div class="tools">
-      <div id="toolbar"></div>
-      <button class="msg-btn" id="msg-btn" aria-label="Messages" title="Messages"><img class="ic" src="assets/mail.png" alt="Messages"><span class="msg-badge" id="msg-badge"></span></button>
+    <div class="header-right">
+      <div class="coins"><img class="ic" src="assets/coin.png" alt="coins"> <span id="coin-count">0</span></div>
+      <button class="msg-btn" id="msg-btn" aria-label="Messages"><img class="ic" src="assets/mail.png" alt="Messages"><span class="msg-badge" id="msg-badge"></span></button>
     </div>
   </header>
 
   <main>
-    <!-- The world is the painted scene, with the field pinned onto its
-         meadow, so the two always stay together (see style.css). -->
+    <!-- The lawn: fills everything between header and toolbar (see style.css). -->
     <div class="world" id="world">
       <div class="field" id="field"></div>
     </div>
   </main>
 
+  <footer id="toolbar"></footer>
 </div>
 
+<!-- Shop window -->
+<div class="window grid-window" id="shop-window">
+  <div class="window-title">
+    <span class="win-title"><img class="ic" src="assets/shop.png" alt=""> Shop</span>
+    <button class="window-close" id="shop-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="window-body">
+    <div class="slot-grid" id="shop-items"></div>
+    <div class="shop-hint">Drag items onto your field!</div>
+  </div>
+</div>
 
 <!-- Market window -->
 <div class="window market-window" id="market-window">
@@ -56,6 +61,17 @@
   </div>
 </div>
 
+<!-- Build window -->
+<div class="window grid-window" id="build-window">
+  <div class="window-title">
+    <span class="win-title"><img class="ic" src="assets/build.png" alt=""> Build</span>
+    <button class="window-close" id="build-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="window-body">
+    <div class="slot-grid" id="build-items"></div>
+    <div class="shop-hint">Drag a building onto empty tiles!</div>
+  </div>
+</div>
 
 <!-- Storage window -->
 <div class="window grid-window" id="storage-window">

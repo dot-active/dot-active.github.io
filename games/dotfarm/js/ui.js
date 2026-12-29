@@ -2,9 +2,12 @@
    WINDOWS (open, close, drag by title bar)
    ========================================================= */
 // Keep a window fully inside the screen.
+// Windows stay above the bottom toolbar, so they never cover its buttons.
 function placeWindow(win, x, y) {
   const maxX = window.innerWidth - win.offsetWidth;
-  const maxY = window.innerHeight - win.offsetHeight;
+  const footer = document.querySelector('footer');
+  const bottom = footer ? footer.getBoundingClientRect().top : window.innerHeight;
+  const maxY = bottom - win.offsetHeight;
   win.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
   win.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
 }
@@ -17,8 +20,7 @@ function bringToFront(win) {
 
 // The tile grid shows while the Build window is open.
 function syncBuildGrid() {
-  const build = $('build-window');   // (no Build window any more: cards in the top bar)
-  document.body.classList.toggle('building', !!build && build.classList.contains('open'));
+  document.body.classList.toggle('building', $('build-window').classList.contains('open'));
 }
 
 // Phones (and phones held sideways): small windows, one at a time.
@@ -30,7 +32,7 @@ const WINDOW_TOOLS = { 'shop-window': 'shop', 'build-window': 'build', 'market-w
 function syncToolbar() {
   document.querySelectorAll('#toolbar .tool-btn').forEach(btn => {
     const id = Object.keys(WINDOW_TOOLS).find(k => WINDOW_TOOLS[k] === btn.dataset.tool);
-    btn.classList.toggle('active', !!id && !!$(id) && $(id).classList.contains('open'));
+    btn.classList.toggle('active', !!id && $(id).classList.contains('open'));
   });
 }
 
@@ -46,8 +48,9 @@ function openWindow(win, side = 'right', y = 80) {
   bringToFront(win);
   syncBuildGrid();
   if (firstTime && isPhone()) {
-    // Phones: first time, centred at the bottom of the screen (drag it anywhere).
-    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2, window.innerHeight - win.offsetHeight - 6);
+    // Phones: first time, centred just above the toolbar (drag it anywhere).
+    const footer = document.querySelector('footer').getBoundingClientRect().top;
+    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2, footer - win.offsetHeight - 6);
   } else if (firstTime) {
     const x = side === 'left' ? 16 : window.innerWidth - win.offsetWidth - 16;
     placeWindow(win, x, y);
@@ -494,9 +497,8 @@ function onSlotPointerDown(grid, item, e, startDrag) {
     const dx = ev.clientX - x0, dy = ev.clientY - y0;
     if (mode === 'scroll') { scrollBy(dx, dy); return; }
     if (Math.hypot(dx, dy) < 8) return;
-    // Sideways rows (the top bar's cards): only a nearly flat swipe scrolls;
-    // anything heading down or up at all picks the card up (a card dragged
-    // from the far right to the lower left must not scroll the row).
+    // Sideways rows: only a nearly flat swipe scrolls; anything heading up
+    // or down at all picks the item up (a diagonal drag must not scroll).
     const along = sideways ? Math.abs(dx) > Math.abs(dy) * 2.5 : Math.abs(dy) > Math.abs(dx) * 1.5;
     if (along) { mode = 'scroll'; scrollBy(dx, dy); return; }
     cleanup();
