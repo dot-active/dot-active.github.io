@@ -36,7 +36,9 @@ function iconsIn(text) {
   if (text == null) return '';
   let out = String(text);
   for (const [e, path] of Object.entries(EMOJI_ICON)) out = out.split(e).join(`<img class="ic ic-inline" src="${path}" alt="" draggable="false">`);
-  out = out.replace(/(assets\/[a-z0-9\/-]+\.png)/g, '<img class="ic ic-inline" src="$1" alt="" draggable="false">');
+  // Bare icon paths become pictures — but not a path that is already the
+  // src="..." of a picture (rat messages store finished <img> tags).
+  out = out.replace(/(?<!src=")(assets\/[a-z0-9\/-]+\.png)/g, '<img class="ic ic-inline" src="$1" alt="" draggable="false">');
   return out;
 }
 function setIcon(el, src) { if (el) el.innerHTML = iconHtml(src); }

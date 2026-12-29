@@ -494,7 +494,10 @@ function onSlotPointerDown(grid, item, e, startDrag) {
     const dx = ev.clientX - x0, dy = ev.clientY - y0;
     if (mode === 'scroll') { scrollBy(dx, dy); return; }
     if (Math.hypot(dx, dy) < 8) return;
-    const along = sideways ? Math.abs(dx) > Math.abs(dy) * 1.2 : Math.abs(dy) > Math.abs(dx) * 1.5;
+    // Sideways rows (the top bar's cards): only a nearly flat swipe scrolls;
+    // anything heading down or up at all picks the card up (a card dragged
+    // from the far right to the lower left must not scroll the row).
+    const along = sideways ? Math.abs(dx) > Math.abs(dy) * 2.5 : Math.abs(dy) > Math.abs(dx) * 1.5;
     if (along) { mode = 'scroll'; scrollBy(dx, dy); return; }
     cleanup();
     startDrag(item, ev);
