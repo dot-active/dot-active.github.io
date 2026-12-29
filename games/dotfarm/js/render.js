@@ -44,47 +44,25 @@ function setIcon(el, src) { if (el) el.innerHTML = iconHtml(src); }
 
 function renderCoins() {
   $('coin-count').textContent = state.coins;
-  // Seed packets you cannot afford grey out (like PvZ seeds).
-  document.querySelectorAll('#packets .packet').forEach(p =>
-    p.classList.toggle('cant', state.coins < Number(p.dataset.price)));
 }
 
 function renderField() {
   const field = $('field');
+  // minmax(0, 1fr): every row and column keeps its share, however tall the
+  // sprite standing on a tile is (plain 1fr lets a row grow to fit it).
+  field.style.gridTemplateColumns = `repeat(${CONFIG.fieldColumns}, minmax(0, 1fr))`;
+  field.style.gridTemplateRows = `repeat(${CONFIG.fieldRows}, minmax(0, 1fr))`;
+  field.style.setProperty('--field-ratio', `${CONFIG.fieldColumns} / ${CONFIG.fieldRows}`);
+  field.style.setProperty('--cols', CONFIG.fieldColumns);
+  $('world').style.setProperty('--cols', CONFIG.fieldColumns);
   field.innerHTML = '';
   state.tiles.forEach((tile, i) => {
     const el = document.createElement('div');
     el.dataset.index = i;
-    // Checkerboard lawn: alternate the two grass shades.
-    const col = i % CONFIG.fieldColumns, row = Math.floor(i / CONFIG.fieldColumns);
-    if ((col + row) % 2) el.classList.add('alt');
-    // icon, countdown, and a soft shadow on the grass under whatever stands here
+    // icon, countdown, and a soft shadow on the ground under whatever stands here
     el.innerHTML = '<span class="tile-icon"></span><span class="tile-timer"></span><span class="tile-shadow"></span>';
     field.appendChild(el);
     renderTile(i);
-  });
-  layoutField();
-}
-
-// Place the tiles on the lawn. Landscape: 10 columns x 5 rows.
-// Upright screens (phones): the lawn turns sideways — 5 columns x
-// 10 rows — so the tiles stay big and the whole field fits without
-// scrolling. Only the picture turns; tile numbers never change.
-function layoutField() {
-  const field = $('field');
-  if (!field.children.length) return;
-  const portrait = window.innerHeight > window.innerWidth;
-  const cols = portrait ? CONFIG.fieldRows : CONFIG.fieldColumns;
-  const rows = portrait ? CONFIG.fieldColumns : CONFIG.fieldRows;
-  // minmax(0, 1fr): every row and column keeps its share, however tall
-  // the sprite standing on a tile is (plain 1fr lets a row grow to fit it).
-  field.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-  field.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
-  field.style.setProperty('--cols', cols);
-  [...field.children].forEach((el, i) => {
-    const col = i % CONFIG.fieldColumns, row = Math.floor(i / CONFIG.fieldColumns);
-    el.style.gridColumn = (portrait ? row : col) + 1;
-    el.style.gridRow = (portrait ? col : row) + 1;
   });
 }
 
@@ -167,8 +145,9 @@ function renderTile(i) {
   el.classList.toggle('grab', !!(tile.product || tile.output ||
     (tile.animal && isGrown(tile)) || (tile.crop && !tile.building && isRipe(tile))));
   // Scene sprites (assets/scene/) are drawn taller than the tile,
-  // rooted at the tile's bottom edge, overflowing over the tile
-  // behind. Flat icons stay centred as before.
+  // rooted at the tile's bottom edge. Depth comes from the field's
+  // perspective tilt in CSS, so no per-row scaling is needed here.
+  // Flat icons stay centred as before.
   el.classList.toggle('scene', icon.includes('scene/'));
   el.classList.toggle('has-icon', !!icon);
   el.classList.toggle('crop', !!tile.crop && !tile.building);
@@ -251,60 +230,41 @@ function flashMarketSale(goodsId, price, count = 1) {
   soldTimer = setTimeout(() => { win.classList.remove('sold'); setMarketHover(null, false); }, 1200);
 }
 
-// The seed bar: everything buyable as a packet you drag onto the lawn.
-// Groups: plant / raise, tools, buildings, goods.
-function renderPackets() {
-  const bar = $('packets');
-  bar.innerHTML = '';
-  const divider = () => {
-    const d = document.createElement('div');
-    d.className = 'packet-divider';
-    bar.appendChild(d);
-  };
-
+function renderShop() {
+  const list = $('shop-items');
+  list.innerHTML = '';
   Object.entries(CONFIG.crops).forEach(([id, crop]) => {
-    bar.appendChild(makePacket(crop.icon, crop.seedName, crop.seedPrice, { crop: id }));
+    list.appendChild(makeSlot(crop.icon, crop.seedName, `${coinHtml()} ${crop.seedPrice}`, { crop: id }));
   });
+
   Object.entries(CONFIG.animals).forEach(([id, a]) => {
-    bar.appendChild(makePacket(a.icon, a.name, a.price, { animal: id }));
+    list.appendChild(makeSlot(a.icon, a.name, `${coinHtml()} ${a.price}`, { animal: id }));
   });
 
-  divider();
   // Non-seed items: data-item is the CONFIG key.
-  ['fertilizer', 'petEgg', 'newLand'].forEach(key => {
+  ['fertilizer', 'newLand', 'petEgg'].forEach(key => {
     const f = CONFIG[key];
-    bar.appendChild(makePacket(f.icon, f.name, f.price, { item: key }));
+    list.appendChild(makeSlot(f.icon, f.name, `${coinHtml()} ${f.price}`, { item: key }));
   });
 
-  divider();
-  Object.entries(CONFIG.buildings).forEach(([id, b]) => {
-    const item = makePacket(b.icon, b.name, b.cost, { building: id });
-    item.title = `${b.name} · ${b.size} tile${b.size > 1 ? 's' : ''} — drag onto the lawn`;
-    if (b.size > 1) item.insertAdjacentHTML('afterbegin', `<span class="count">${b.size}▦</span>`);
-    bar.appendChild(item);
-  });
-
-  divider();
   // Goods (Wool, Meat): data-buy is the goods id.
   Object.entries(CONFIG.shopGoods).forEach(([id, price]) => {
     const g = goodsInfo(id);
-    if (g) bar.appendChild(makePacket(g.icon, g.name, price, { buy: id }));
+    if (g) list.appendChild(makeSlot(g.icon, g.name, `${coinHtml()} ${price}`, { buy: id }));
   });
-  renderCoins();   // grey out what the player cannot afford
+  fillEmptySlots(list);
 }
 
-// One seed packet in the bar.
-function makePacket(icon, name, price, data) {
-  const item = document.createElement('div');
-  item.className = 'packet';
-  Object.assign(item.dataset, data);
-  item.dataset.price = price;
-  item.title = `${name} — drag onto the lawn`;
-  item.innerHTML = `
-    <span class="icon">${iconHtml(icon, name)}</span>
-    <span class="name">${name}</span>
-    <span class="price">${coinHtml()} ${price}</span>`;
-  return item;
+function renderBuild() {
+  const list = $('build-items');
+  list.innerHTML = '';
+  Object.entries(CONFIG.buildings).forEach(([id, b]) => {
+    const item = makeSlot(b.icon, b.name, `${coinHtml()} ${b.cost}`, { building: id });
+    item.title = `${b.name} · ${b.size} tile${b.size > 1 ? 's' : ''}`;
+    if (b.size > 1) item.insertAdjacentHTML('afterbegin', `<span class="count">${b.size}▦</span>`);
+    list.appendChild(item);
+  });
+  fillEmptySlots(list);
 }
 
 function renderStorage() {
@@ -344,9 +304,31 @@ function renderStorage() {
     : `${used} / ${cap} slots used · each Warehouse adds ${CONFIG.storage.slotsPerWarehouse}<br>Drag things out to use them, or onto Market to sell!`;
 }
 
-// The tool buttons at the right end of the seed bar.
-function renderTools() {
-  const bar = $('tools');
+// Pad a slot grid with empty slots so it always shows at least 4 x 5 = 20.
+const MIN_SLOTS = 20;
+function fillEmptySlots(list) {
+  for (let n = list.children.length; n < MIN_SLOTS; n++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot-empty';
+    list.appendChild(slot);
+  }
+}
+
+// One slot in the Shop / Build grid.
+function makeSlot(icon, name, price, data) {
+  const item = document.createElement('div');
+  item.className = 'shop-item';
+  Object.assign(item.dataset, data);
+  item.title = name;
+  item.innerHTML = `
+    <span class="icon">${iconHtml(icon, name)}</span>
+    <span class="name">${name}</span>
+    <span class="price">${price}</span>`;
+  return item;
+}
+
+function renderToolbar() {
+  const bar = $('toolbar');
   bar.innerHTML = '';
   CONFIG.tools.forEach(t => {
     const btn = document.createElement('button');
@@ -356,14 +338,16 @@ function renderTools() {
     btn.innerHTML = `<span class="icon">${iconHtml(t.icon, t.label)}</span><span>${t.label}</span>`;
     bar.appendChild(btn);
   });
-  if (typeof syncToolButtons === 'function') syncToolButtons();
+  if (typeof syncToolbar === 'function') syncToolbar();
 }
 
 function renderAll() {
+  renderCoins();
   renderField();
-  renderTools();
-  renderPackets();
+  renderToolbar();
+  renderShop();
   renderMarket();
+  renderBuild();
   renderStorage();
   renderPets();
   renderMessages();

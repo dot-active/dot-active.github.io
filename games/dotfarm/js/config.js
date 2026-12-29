@@ -274,10 +274,11 @@ const CONFIG = {
 
   tickMs: 1000,          // how often the game checks timers (real milliseconds)
 
-  // --- Seed-bar tool buttons (right end of the bar) ---
-  // Everything buyable lives in the seed packets; these open windows.
+  // --- Footer tools ---
   // "unlocked: true" means clickable from the start.
   tools: [
+    { id: 'shop',    icon: 'assets/shop.png', label: 'Shop',    unlocked: true  },
+    { id: 'build',   icon: 'assets/build.png', label: 'Build',   unlocked: true  },
     { id: 'market',  icon: 'assets/market.png', label: 'Market',  unlocked: false }, // unlocks when the first crop ripens
     { id: 'storage', icon: 'assets/storage.png', label: 'Storage', unlocked: true  },
     { id: 'pets',    icon: 'assets/pets.png', label: 'Pets',    unlocked: true  },

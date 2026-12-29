@@ -638,7 +638,7 @@ function tick() {
   });
   if (anyRipe && !state.tools.market) {
     state.tools.market = true;
-    renderTools();
+    renderToolbar();
     showToast(`${ICONS.market} The Market is open!`);
     saveGame();
   }

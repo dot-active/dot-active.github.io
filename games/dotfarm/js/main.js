@@ -3,27 +3,23 @@
    ========================================================= */
 function onToolClick(toolId) {
   if (!state.tools[toolId]) return;
-  if (toolId === 'market') toggleWindow($('market-window'), 'left', 110);
-  if (toolId === 'storage') toggleWindow($('storage-window'), 'left', 110);
-  if (toolId === 'pets') toggleWindow($('pets-window'), 'right', 110);
+  if (toolId === 'shop') toggleWindow($('shop-window'), 'right');
+  if (toolId === 'market') toggleWindow($('market-window'), 'left');
+  if (toolId === 'build') toggleWindow($('build-window'), 'right', 330);
+  if (toolId === 'storage') toggleWindow($('storage-window'), 'left', 280);
+  if (toolId === 'pets') toggleWindow($('pets-window'), 'right', 120);
 }
 
 function setupInput() {
-  // Seed packets: drag one down onto the lawn. The packet row scrolls
-  // sideways when it does not fit (swipe sideways to scroll, drag
-  // down to take a packet out — see onSlotPointerDown).
-  const packets = $('packets');
-  packets.addEventListener('pointerdown', e => {
-    const item = e.target.closest('.packet');
-    if (item) onSlotPointerDown(packets, item, e, startPacketDrag);
+  // Shop window: drag by title, close button, drag seeds out of it.
+  const shop = $('shop-window');
+  makeWindowDraggable(shop);
+  $('shop-close').addEventListener('click', () => closeWindow(shop));
+  $('shop-items').addEventListener('pointerdown', e => {
+    const item = e.target.closest('.shop-item');
+    if (item) onSlotPointerDown($('shop-items'), item, e, startShopDrag);
   });
-  packets.addEventListener('wheel', e => {
-    if (packets.scrollWidth > packets.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      packets.scrollLeft += e.deltaY;
-      e.preventDefault();
-    }
-  }, { passive: false });
-  function startPacketDrag(item, e) {
+  function startShopDrag(item, e) {
     if (item.dataset.crop) startSeedDrag(item, e);
     else if (item.dataset.animal) {
       const type = item.dataset.animal;
@@ -36,8 +32,6 @@ function setupInput() {
       startTileItemDrag(item, e, CONFIG.newLand.icon, canUnlockLand, unlockLand);
     else if (item.dataset.item === 'petEgg')
       startEggDrag(item, e);
-    else if (item.dataset.building)
-      startBuildDrag(item, e);
     else if (item.dataset.buy)
       startBuyGoodsDrag(item, e);
   }
@@ -46,6 +40,15 @@ function setupInput() {
   const market = $('market-window');
   makeWindowDraggable(market);
   $('market-close').addEventListener('click', () => closeWindow(market));
+
+  // Build window: drag by title, close button, drag buildings out of it.
+  const build = $('build-window');
+  makeWindowDraggable(build);
+  $('build-close').addEventListener('click', () => closeWindow(build));
+  $('build-items').addEventListener('pointerdown', e => {
+    const item = e.target.closest('.shop-item');
+    if (item) onSlotPointerDown($('build-items'), item, e, startBuildDrag);
+  });
 
   // Storage window: drag by title, close button, drag goods out to the Market.
   const storage = $('storage-window');
@@ -59,6 +62,8 @@ function setupInput() {
   // Field: tap a tile for its menu; drag ripe crops (to the Market or Storage)
   // and big animals / pen products (to Storage).
   $('field').addEventListener('pointerdown', onFieldPointerDown);
+  // The field scrolls sideways on phones: the tile menu would be left behind.
+  document.querySelector('main').addEventListener('scroll', closeTileMenu, { passive: true });
 
   // Tile menu: buttons; a press anywhere else closes it.
   $('tile-menu').addEventListener('click', onTileMenuClick);
@@ -77,11 +82,11 @@ function setupInput() {
   });
   $('hatch-ok').addEventListener('click', closeHatchCard);
 
-  // Messages: seed-bar button opens the window (and marks everything read);
+  // Messages: header button opens the window (and marks everything read);
   // "Watch fight" replays a recorded fight.
   const msgs = $('msg-window');
   makeWindowDraggable(msgs);
-  $('msg-btn').addEventListener('click', () => { if (toggleWindow(msgs, 'right', 110)) markMessagesRead(); });
+  $('msg-btn').addEventListener('click', () => { if (toggleWindow(msgs, 'right', 70)) markMessagesRead(); });
   $('msg-close').addEventListener('click', () => closeWindow(msgs));
   $('msg-list').addEventListener('click', e => {
     const btn = e.target.closest('.watch-fight');
@@ -92,14 +97,13 @@ function setupInput() {
 
   window.addEventListener('resize', () => {
     closeTileMenu();
-    layoutField();   // upright screens turn the lawn sideways
-    [market, storage, pets, msgs].forEach(win => {
+    [shop, market, build, storage, pets, msgs].forEach(win => {
       if (win.classList.contains('open')) placeWindow(win, win.offsetLeft, win.offsetTop);
     });
   });
 
-  // Seed-bar tool buttons (pointer events work for mouse and touch).
-  $('tools').addEventListener('pointerup', e => {
+  // Footer buttons (pointer events work for mouse and touch).
+  $('toolbar').addEventListener('pointerup', e => {
     const btn = e.target.closest('.tool-btn');
     if (btn && !btn.disabled) onToolClick(btn.dataset.tool);
   });
@@ -128,6 +132,21 @@ function init() {
   saveGame();
   setInterval(tick, CONFIG.tickMs);
   setInterval(() => { gameNow(); saveGame(); }, CONFIG.saveEveryMs);
+  showFieldStart();
+  window.addEventListener('resize', showFieldStart);
+}
+
+// When the scene is wider than the window (phones), start with the
+// land you own centred on screen (or as much of it as fits).
+function showFieldStart() {
+  const main = document.querySelector('main');
+  if (main.scrollWidth <= main.clientWidth) return;
+  const tiles = [...$('field').children].filter((el, i) => state.tiles[i].unlocked);
+  if (!tiles.length) return;
+  const rects = tiles.map(el => el.getBoundingClientRect());
+  const left = Math.min(...rects.map(r => r.left)), right = Math.max(...rects.map(r => r.right));
+  const mainLeft = main.getBoundingClientRect().left;
+  main.scrollLeft += (left + right) / 2 - mainLeft - main.clientWidth / 2;
 }
 
 init();
