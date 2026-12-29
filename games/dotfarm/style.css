@@ -47,10 +47,10 @@
    first. The countdown moves to the top of the tile so it never
    covers the sprite's base. */
 .tile.scene .tile-icon { align-items: flex-end; }
-.tile.scene .tile-icon img { width: 96%; height: 105%; object-fit: contain; object-position: bottom center; }
+.tile.scene .tile-icon img { width: 96%; height: 96%; object-fit: contain; object-position: bottom center; }
 .tile.scene.baby .tile-icon img { width: 70%; height: 72%; }
-.tile.scene.crop .tile-icon img { width: 90%; height: 150%; }  /* ripe corn art is tall and narrow (472 x 1067) */
-.tile[class*="bld-"].scene .tile-icon img { width: 125%; height: 135%; }
+.tile.scene.crop .tile-icon img { width: 90%; height: 100%; }  /* ripe corn art is tall and narrow (472 x 1067) */
+.tile[class*="bld-"].scene .tile-icon img { width: 104%; height: 105%; }
 /* Sprites now stand upright (see .tile-icon below), so they are no longer
    squashed by the tilt: these heights are about 2/3 of the old flat ones. */
 .tile.scene .tile-timer { bottom: auto; top: 2%; }
@@ -77,21 +77,6 @@
 
 * { box-sizing: border-box; }
 
-:root {
-  /* The painted scene (assets/farm-bg.png, 16:9) is shown exactly as a
-     full-window "cover" background: as big as needed to fill the window,
-     centred. The field is pinned onto the scene's green meadow, so on
-     every screen the two stay together. --world-w/h: the scene's size. */
-  --zoom: 1;                    /* phones zoom in (see the phone sections) */
-  --world-w: calc(max(100vw, calc(100dvh * 16 / 9)) * var(--zoom));
-  --world-h: calc(max(100dvh, calc(100vw * 9 / 16)) * var(--zoom));
-  /* Where the field's front edge sits on the scene (share of the scene):
-     clear of the river on the left and the farmhouse on the right. */
-  --yard-left: 25%;
-  --yard-width: 48%;
-  --yard-bottom: 19.5%;
-  --yard-front: 0.805;          /* the field's front edge, as a share of the scene's height (1 - yard-bottom) */
-}
 
 html, body {
   margin: 0;
@@ -146,67 +131,35 @@ header {
 }
 .debug-on .debug-badge { display: inline-block; }
 
-/* ---------- Field ---------- */
-/* The field sits on the painted dirt yard: it starts about
-   a third of the way down main (where the yard starts in
-   the background) and is ~40% of the viewport wide, so it
-   fits inside the yard even where the yard narrows towards
-   the top. Tiles are coloured by state: developed land is
-   yellow dirt, undeveloped land is grass green. */
+/* ---------- Lawn (the field fills everything below the top bar) ---------- */
 main {
   flex: 1;
   min-height: 0;
   position: relative;
-  /* The scene is often wider than the window (phones): swipe sideways
-     to move scene and field together. Never up/down: that is fixed. */
+  /* On upright phones the lawn is wider than the screen: swipe sideways. */
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
 main::-webkit-scrollbar { display: none; }
-/* The scene + field piece. It starts at the very top of the window
-   (behind the header) and fills it like the old full-window background. */
+/* The lawn: grass taken from the meadow of the farm painting
+   (assets/lawn.jpg), under a field that fills it edge to edge. */
 .world {
   position: relative;
-  width: var(--world-w);
-  height: var(--world-h);
-  /* When the scene is taller than the window (very wide windows, phones
-     held sideways) the extra is cut from the sky, never from the meadow. */
-  margin-top: calc(-1 * var(--header-h) - (var(--world-h) - 100dvh));
-  perspective: calc(var(--world-h) * 1.15);   /* the field tilts away (see .field) */
+  height: 100%;
+  width: max(100%, calc(var(--cols) * var(--tile-min-w, 0px)));
+  background: #8dbb55 url(assets/lawn.jpg) center / cover no-repeat;
 }
-/* The picture itself, on its own flat layer under the field (painting it
-   on .world directly upsets the browser's 3D drawing order). */
-.world::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url(assets/farm-bg.png) center / 100% 100% no-repeat;
-  z-index: 0;
-}
-.world > .field { z-index: 1; }
 .field {
   position: absolute;
-  left: var(--yard-left);
-  bottom: var(--yard-bottom);
+  inset: 3px;
   display: grid;
-  gap: 3px;
+  gap: 2px;
   padding: 0;
-  background: transparent;
-  /* Perspective field, like the mockup: the top edge tilts away
-     so the field reads as a trapezoid — top narrower, front rows
-     bigger — and the sprites stand on their tiles in depth.
-     No frame, no border: the field is only its soil patches,
-     so it melts into the painted grass instead of sitting on
-     top of it as a separate board. */
-  width: var(--yard-width);
-  aspect-ratio: var(--field-ratio);
-  --tilt: 48deg;                /* how far the ground leans back */
-  transform: rotateX(var(--tilt));
-  transform-origin: center bottom;
-  transform-style: preserve-3d;  /* tiles keep their 3D: sprites can stand up out of the ground */
-  container-type: inline-size;   /* lets tiles size their emoji from the field width */
+  --tilt: 0deg;                  /* flat lawn, seen from the front: sprites simply stand on their tile */
+  transform-style: preserve-3d;
+  container-type: inline-size;   /* lets tiles size their text from the field width */
 }
 /* Standing sprites: the ground is tilted back by --tilt, so every sprite,
    countdown and speech bubble is tilted forward by the same amount around
@@ -270,16 +223,13 @@ main::-webkit-scrollbar { display: none; }
    patch of sunlit grass with a dashed white outline, like a plot marked
    out on the meadow. Land not yet opened is plain meadow (no mark);
    the whole grid shows while placing or building (below). */
-.tile.open {
-  background: radial-gradient(ellipse 62% 56% at 50% 52%, rgba(255, 249, 214, .42), rgba(255, 249, 214, .16) 62%, rgba(255, 249, 214, 0) 74%);
-  border: 2px dashed rgba(255, 255, 255, .8);
-  border-radius: 16%;
-}
-/* Something already stands here: the mark steps back. */
-.tile.open.has-icon { border-color: rgba(255, 255, 255, .35); }
-/* Buildings keep their own coloured frame instead. */
-.tile.open[class*="bld-"] { border-color: transparent; border-radius: 0; }
-.tile.locked { background: none; }
+.tile { border-radius: 6px; }
+/* Land you own: a mowed, checkered lawn (light / lighter squares). */
+.tile.open     { background: rgba(255, 255, 220, .20); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.tile.open.alt { background: rgba(255, 255, 220, .08); }
+/* Land not bought yet: shaded, so the owned lawn stands out. */
+.tile.locked     { background: rgba(30, 50, 15, .34); }
+.tile.locked.alt { background: rgba(30, 50, 15, .40); }
 /* ---------- The tile grid: hidden by default ----------
    The grid only appears while placing something (body.placing,
    set while any drag is in progress) or while the Build
@@ -998,13 +948,7 @@ footer {
     --slot-cols: 2;
     --slot-w: 128px;
     --slot-h: 100px;
-    /* Zoom in: scene and field are enlarged together (they stay pinned),
-       so the field fills most of the height between header and toolbar. */
-    --zoom: 1.8;
   }
-  /* Zoomed in, the scene is placed so the field's front edge sits just
-     above the toolbar; the sky and hills above are off the top. */
-  .world { margin-top: calc(100dvh - var(--header-h) - var(--footer-h) - 14px - var(--yard-front) * var(--world-h)); }
   .title { font-size: 19px; }
   .coins { font-size: 22px; padding: 4px 12px; }
   .msg-btn { width: 40px; height: 40px; font-size: 20px; }
@@ -1029,9 +973,7 @@ footer {
     --slot-cols: 4;                 /* windows have room for 4 per row here */
     --slot-w: 76px;
     --slot-h: 84px;
-    --zoom: 1.7;                    /* zoom in less: the screen is short */
   }
-  .world { margin-top: calc(100dvh - var(--header-h) - var(--footer-h) - 10px - var(--yard-front) * var(--world-h)); }
   .title { font-size: 17px; }
   .coins { font-size: 18px; padding: 2px 12px; }
   .msg-btn { width: 34px; height: 34px; font-size: 18px; }
@@ -1138,4 +1080,92 @@ footer {
   .window-body { max-height: 52dvh; overflow-y: auto; padding: 5px 8px 6px; }
   #storage-hint, .market-head, .market-timer { display: none; }
   #market-items { max-height: none; }
+}
+
+/* =========================================================
+   COMPACT LAYOUT — one thin top bar, the lawn takes the rest
+   ========================================================= */
+:root { --footer-h: 0px; }
+header.topbar {
+  height: auto;
+  min-height: 0;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+.topbar .coins { flex: none; font-size: 20px; padding: 4px 12px; gap: 6px; }
+.topbar .coins .ic { width: 22px; height: 22px; }
+.topbar .debug-on .debug-badge, .debug-on .topbar .debug-badge { flex: none; font-size: 12px; padding: 2px 8px; }
+
+/* Item cards: drag one onto the lawn. Shop items, then (after a dashed
+   divider) buildings. The row scrolls sideways when it doesn't fit. */
+.packets {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  padding: 2px 0 4px;
+}
+.packets::-webkit-scrollbar { display: none; }
+.packet-row { display: flex; gap: 4px; flex: none; }
+.packet-row + .packet-row { padding-left: 6px; margin-left: 2px; border-left: 2px dashed rgba(255, 255, 255, .35); }
+.packets .slot-empty { display: none; }
+.packets .shop-item {
+  flex: none;
+  width: 60px;
+  height: 66px;
+  padding: 3px 2px 2px;
+  gap: 1px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff6da, #f0d59b);
+  box-shadow: 0 2px 0 #9c7136, inset 0 0 0 2px #caa25c;
+}
+.packets .shop-item:active { transform: translateY(1px); }
+.packets .shop-item .icon img { width: 30px; height: 30px; }
+.packets .shop-item .name  { font-size: 9px; line-height: 1.1; }
+.packets .shop-item .price { font-size: 11px; line-height: 1.1; }
+.packets .shop-item .count { font-size: 9px; line-height: 14px; min-width: 16px; padding: 0 3px; top: 1px; right: 1px; }
+
+/* Window buttons: small icons (the name shows as a tooltip). */
+.tools { flex: none; display: flex; align-items: center; gap: 4px; }
+#toolbar { display: flex; gap: 4px; }
+.tool-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  justify-content: center;
+  box-shadow: 0 3px 0 #b88a52;
+}
+.tool-btn .label { display: none; }
+.tool-btn .icon img { width: 28px; height: 28px; }
+.topbar .msg-btn { width: 44px; height: 44px; flex: none; }
+.toast { bottom: 14px; }
+
+/* Upright phones: two thin rows — coins and buttons, then the cards. */
+@media (max-width: 700px) and (orientation: portrait) {
+  header.topbar { flex-wrap: wrap; row-gap: 2px; padding: 4px 6px 2px; }
+  .topbar .tools { margin-left: auto; }
+  .packets { order: 3; flex-basis: 100%; }
+  .tool-btn, .topbar .msg-btn { width: 40px; height: 40px; }
+  .tool-btn .icon img { width: 26px; height: 26px; }
+  /* The lawn: tiles at least this wide, so the 10 columns scroll sideways. */
+  .world { --tile-min-w: 84px; }
+}
+/* Phones held sideways: everything a little smaller. */
+@media (max-height: 500px) {
+  header.topbar { padding: 2px 6px; gap: 6px; }
+  .topbar .coins { font-size: 16px; padding: 2px 10px; }
+  .packets .shop-item { width: 52px; height: 56px; }
+  .packets .shop-item .icon img { width: 24px; height: 24px; }
+  .packets .shop-item .name { display: none; }
+  .tool-btn, .topbar .msg-btn { width: 36px; height: 36px; }
+  .tool-btn .icon img { width: 22px; height: 22px; }
 }

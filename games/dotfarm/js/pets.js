@@ -314,7 +314,7 @@ function petHouseMenuSpec(i) {
   return {
     kind: 'petHouse', icon: house.icon, name: house.name,
     actions: [
-      { icon: egg.icon, label: 'Add an egg', why: `Buy a ${egg.icon} ${egg.name} in the Shop and drag it here`, run: () => false },
+      { icon: egg.icon, label: 'Add an egg', why: `Drag a ${egg.icon} ${egg.name} card from the top bar here`, run: () => false },
       remove,
     ],
   };

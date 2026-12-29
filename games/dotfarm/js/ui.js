@@ -17,7 +17,8 @@ function bringToFront(win) {
 
 // The tile grid shows while the Build window is open.
 function syncBuildGrid() {
-  document.body.classList.toggle('building', $('build-window').classList.contains('open'));
+  const build = $('build-window');   // (no Build window any more: cards in the top bar)
+  document.body.classList.toggle('building', !!build && build.classList.contains('open'));
 }
 
 // Phones (and phones held sideways): small windows, one at a time.
@@ -29,7 +30,7 @@ const WINDOW_TOOLS = { 'shop-window': 'shop', 'build-window': 'build', 'market-w
 function syncToolbar() {
   document.querySelectorAll('#toolbar .tool-btn').forEach(btn => {
     const id = Object.keys(WINDOW_TOOLS).find(k => WINDOW_TOOLS[k] === btn.dataset.tool);
-    btn.classList.toggle('active', !!id && $(id).classList.contains('open'));
+    btn.classList.toggle('active', !!id && !!$(id) && $(id).classList.contains('open'));
   });
 }
 
@@ -45,9 +46,8 @@ function openWindow(win, side = 'right', y = 80) {
   bringToFront(win);
   syncBuildGrid();
   if (firstTime && isPhone()) {
-    // Phones: first time, centred just above the toolbar (drag it anywhere).
-    const footer = document.querySelector('footer').getBoundingClientRect().top;
-    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2, footer - win.offsetHeight - 6);
+    // Phones: first time, centred at the bottom of the screen (drag it anywhere).
+    placeWindow(win, (window.innerWidth - win.offsetWidth) / 2, window.innerHeight - win.offsetHeight - 6);
   } else if (firstTime) {
     const x = side === 'left' ? 16 : window.innerWidth - win.offsetWidth - 16;
     placeWindow(win, x, y);

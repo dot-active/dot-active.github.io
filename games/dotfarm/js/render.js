@@ -151,6 +151,7 @@ function renderTile(i) {
   el.classList.toggle('scene', icon.includes('scene/'));
   el.classList.toggle('has-icon', !!icon);
   el.classList.toggle('crop', !!tile.crop && !tile.building);
+  el.classList.toggle('alt', (tile.col + tile.row) % 2 === 1);   // lawn checker
   // Only touch the DOM when something changed.
   const iconEl = el.children[0], timerEl = el.children[1];
   if (iconEl.dataset.icon !== icon) { iconEl.dataset.icon = icon; setIcon(iconEl, icon); }
@@ -330,12 +331,14 @@ function makeSlot(icon, name, price, data) {
 function renderToolbar() {
   const bar = $('toolbar');
   bar.innerHTML = '';
-  CONFIG.tools.forEach(t => {
+  // Shop and Build have no window any more: their items are cards in the top bar.
+  CONFIG.tools.filter(t => t.id !== 'shop' && t.id !== 'build').forEach(t => {
     const btn = document.createElement('button');
     btn.className = 'tool-btn';
     btn.dataset.tool = t.id;
+    btn.title = t.label;
     btn.disabled = !state.tools[t.id];
-    btn.innerHTML = `<span class="icon">${iconHtml(t.icon, t.label)}</span><span>${t.label}</span>`;
+    btn.innerHTML = `<span class="icon">${iconHtml(t.icon, t.label)}</span><span class="label">${t.label}</span>`;
     bar.appendChild(btn);
   });
   if (typeof syncToolbar === 'function') syncToolbar();
